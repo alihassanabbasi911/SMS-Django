@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Add Timetable Slot{% endblock %}
+{% block topbar_title %}Add Timetable Slot{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <a href="{% url 'timetable_list' %}">Timetable</a>
+  <span class="sep">/</span>
+  <span class="current">Add Slot</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Add Timetable Slot</h1>
+    <p class="page-subtitle">Schedule a new class period for a specific day, class and room.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'timetable_grid' %}" class="btn btn-secondary">
+      <i data-lucide="grid" style="width:15px;height:15px;"></i> View Grid
+    </a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:var(--sp-6);align-items:start;">
+
+  <form method="post" action="{% url 'timetable_create' %}" data-validate>
+    {% csrf_token %}
+
+    <!-- Basic Info -->
+    <div class="card" style="margin-bottom:var(--sp-5);">
+      <div class="card-header">
+        <div class="card-title">Slot Details</div>
+        <div class="card-subtitle">Define the class, day, and time for this period</div>
+      </div>
+      <div class="card-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="tc_class">Class Section <span style="color:var(--clr-red);">*</span></label>
+            <select id="tc_class" name="class_section" class="form-control" required>
+              <option value="">— Select class —</option>
+              {% for cls in classes|default:'' %}
+                <option value="{{ cls.id }}">{{ cls.name }}</option>
+              {% empty %}
+                <option>Grade 9-A</option><option>Grade 9-B</option>
+                <option>Grade 10-A</option><option>Grade 10-B</option>
+                <option>Grade 11-A</option><option>Grade 11-B</option>
+                <option>Grade 12-A</option><option>Grade 12-B</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tc_day">Day <span style="color:var(--clr-red);">*</span></label>
+            <select id="tc_day" name="day" class="form-control" required>
+              <option value="">— Select day —</option>
+              <option>Monday</option><option>Tuesday</option>
+              <option>Wednesday</option><option>Thursday</option><option>Friday</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="tc_start">Start Time <span style="color:var(--clr-red);">*</span></label>
+            <input type="time" id="tc_start" name="start_time" class="form-control" value="08:00" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tc_end">End Time <span style="color:var(--clr-red);">*</span></label>
+            <input type="time" id="tc_end" name="end_time" class="form-control" value="09:00" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tc_subject">Subject <span style="color:var(--clr-red);">*</span></label>
+          <select id="tc_subject" name="subject" class="form-control" required>
+            <option value="">— Select subject —</option>
+            {% for subject in subjects|default:'' %}
+              <option value="{{ subject.id }}">{{ subject.name }}</option>
+            {% empty %}
+              <option>Mathematics</option><option>Physics</option>
+              <option>Chemistry</option><option>Biology</option>
+              <option>English</option><option>Urdu</option>
+              <option>Pakistan Studies</option><option>Islamiat</option>
+              <option>Computer Science</option><option>Arabic</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="tc_teacher">Teacher <span style="color:var(--clr-red);">*</span></label>
+            <select id="tc_teacher" name="teacher" class="form-control" required>
+              <option value="">— Select teacher —</option>
+              {% for teacher in teachers|default:'' %}
+                <option value="{{ teacher.id }}">{{ teacher.get_full_name }}</option>
+              {% empty %}
+                <option>Mr. Ahmed Raza</option>
+                <option>Ms. Sana Malik</option>
+                <option>Mr. Bilal Chaudhry</option>
+                <option>Ms. Hira Fatima</option>
+                <option>Mr. Tariq Qureshi</option>
+                <option>Mr. Qasim Ansari</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tc_room">Room <span style="color:var(--clr-red);">*</span></label>
+            <select id="tc_room" name="room" class="form-control" required>
+              <option value="">— Select room —</option>
+              {% for room in rooms|default:'' %}
+                <option value="{{ room.id }}">{{ room.name }}</option>
+              {% empty %}
+                <option>Room 101</option><option>Room 102</option>
+                <option>Room 201</option><option>Room 202</option>
+                <option>Room 301</option><option>Room 302</option>
+                <option>Lab 1</option><option>Lab 2</option>
+                <option>Lab 3</option><option>Computer Lab</option>
+                <option>Hall A</option><option>Hall B</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="tc_notes">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--clr-text-dim);">(optional)</span></label>
+          <textarea id="tc_notes" name="notes" class="form-control" rows="2" placeholder="Any special instructions, substitutions, etc."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repeat / Recurring -->
+    <div class="card" style="margin-bottom:var(--sp-5);">
+      <div class="card-header">
+        <div class="card-title">Recurrence</div>
+        <div class="card-subtitle">Does this slot repeat weekly?</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+          <label style="display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;padding:var(--sp-3) var(--sp-4);background:var(--clr-surface-2);border-radius:var(--r-md);border:1px solid var(--clr-border);">
+            <input type="radio" name="recurrence" value="weekly" checked style="accent-color:var(--clr-teal);width:16px;height:16px;" />
+            <div>
+              <div style="font-weight:600;font-size:13px;color:var(--clr-text);">Weekly (Recurring)</div>
+              <div style="font-size:12px;color:var(--clr-text-dim);">This slot repeats every week for the full academic term.</div>
+            </div>
+          </label>
+          <label style="display:flex;align-items:center;gap:var(--sp-3);cursor:pointer;padding:var(--sp-3) var(--sp-4);background:var(--clr-surface-2);border-radius:var(--r-md);border:1px solid var(--clr-border);">
+            <input type="radio" name="recurrence" value="once" style="accent-color:var(--clr-teal);width:16px;height:16px;" />
+            <div>
+              <div style="font-weight:600;font-size:13px;color:var(--clr-text);">One-time Only</div>
+              <div style="font-size:12px;color:var(--clr-text-dim);">Occurs on a specific date only (e.g. extra class, substitute).</div>
+            </div>
+          </label>
+        </div>
+        <div class="form-group" style="margin-top:var(--sp-4);margin-bottom:0;display:none;" id="one-time-date-group">
+          <label class="form-label">Specific Date</label>
+          <input type="date" name="specific_date" class="form-control" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-4);">
+      <a href="{% url 'timetable_list' %}" class="btn btn-ghost">
+        <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Cancel
+      </a>
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="calendar-plus" style="width:15px;height:15px;"></i> Add Slot
+      </button>
+    </div>
+  </form>
+
+  <!-- Right: Conflict Checker Panel -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Conflict Check</div>
+      </div>
+      <div class="card-body" style="padding:var(--sp-4);">
+        <div class="alert alert-info" style="margin-bottom:0;">
+          <i data-lucide="info" class="alert-icon"></i>
+          <div class="alert-body">
+            <div class="alert-text">Select a class, day, and time above to auto-check for conflicts with existing slots.</div>
+          </div>
+        </div>
+        <div id="conflict-result" style="margin-top:var(--sp-4);display:none;">
+          <!-- Conflict results injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Today's Quick View</div></div>
+      <div style="padding:var(--sp-2) 0;">
+        <div class="announcement-item">
+          <div class="announcement-dot"></div>
+          <div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--clr-text-dim);">08:00 – 09:00</div>
+            <div style="font-weight:600;font-size:13px;color:var(--clr-text);">Mathematics — Room 201</div>
+            <div style="font-size:11px;color:var(--clr-text-dim);">Grade 9-A · Mr. Ahmed Raza</div>
+          </div>
+        </div>
+        <div class="announcement-item">
+          <div class="announcement-dot" style="background:var(--clr-orange);"></div>
+          <div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--clr-text-dim);">10:00 – 11:00</div>
+            <div style="font-weight:600;font-size:13px;color:var(--clr-text);">Physics — Lab 1</div>
+            <div style="font-size:11px;color:var(--clr-text-dim);">Grade 11-B · Mr. Bilal Chaudhry</div>
+          </div>
+        </div>
+        <div class="announcement-item">
+          <div class="announcement-dot" style="background:var(--clr-blue);"></div>
+          <div>
+            <div style="font-size:11px;font-family:var(--font-mono);color:var(--clr-text-dim);">13:00 – 14:00</div>
+            <div style="font-weight:600;font-size:13px;color:var(--clr-text);">English — Room 105</div>
+            <div style="font-size:11px;color:var(--clr-text-dim);">Grade 10-A · Ms. Sana Malik</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+// Toggle one-time date field
+document.querySelectorAll('input[name="recurrence"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    document.getElementById('one-time-date-group').style.display =
+      radio.value === 'once' && radio.checked ? 'block' : 'none';
+  });
+});
+// Simple conflict simulation
+['tc_class','tc_day','tc_start','tc_end'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', checkConflict);
+});
+function checkConflict() {
+  const cls   = document.getElementById('tc_class')?.value;
+  const day   = document.getElementById('tc_day')?.value;
+  const start = document.getElementById('tc_start')?.value;
+  const result = document.getElementById('conflict-result');
+  if (!cls || !day || !start || !result) return;
+  result.style.display = 'block';
+  // Simulate no conflict for demo
+  result.innerHTML = `
+    <div class="alert alert-success" style="margin-bottom:0;">
+      <i data-lucide="check-circle" class="alert-icon"></i>
+      <div class="alert-body">
+        <div class="alert-title">No conflicts found</div>
+        <div class="alert-text">${day} at ${start} is available for ${cls}.</div>
+      </div>
+    </div>`;
+  lucide.createIcons();
+}
+</script>
+{% endblock %}

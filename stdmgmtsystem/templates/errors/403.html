@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>403 — Access Denied · EduManage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/sms.css' %}" />
+</head>
+<body>
+<div class="error-page">
+
+  <!-- Background orbs -->
+  <div style="position:fixed;width:500px;height:500px;border-radius:50%;background:var(--clr-red);filter:blur(100px);opacity:.05;top:-200px;right:-100px;pointer-events:none;"></div>
+  <div style="position:fixed;width:300px;height:300px;border-radius:50%;background:var(--clr-orange);filter:blur(80px);opacity:.06;bottom:-100px;left:-50px;pointer-events:none;"></div>
+
+  <!-- Icon -->
+  <div style="width:96px;height:96px;border-radius:var(--r-xl);background:var(--clr-red-muted);border:1px solid rgba(248,113,113,.25);display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-6);">
+    <i data-lucide="shield-off" style="width:46px;height:46px;color:var(--clr-red);"></i>
+  </div>
+
+  <div class="error-code" style="background:linear-gradient(135deg,var(--clr-red),var(--clr-orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">403</div>
+
+  <h1 class="error-title">Access Denied</h1>
+  <p class="error-msg">You don't have permission to access this page. This area is restricted to authorised users only.</p>
+
+  <!-- Action Buttons -->
+  <div style="display:flex;gap:var(--sp-4);flex-wrap:wrap;justify-content:center;">
+    <a href="javascript:history.back()" class="btn btn-secondary btn-lg">
+      <i data-lucide="arrow-left" style="width:17px;height:17px;"></i> Go Back
+    </a>
+    <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+      <i data-lucide="log-in" style="width:17px;height:17px;"></i> Login with Correct Account
+    </a>
+  </div>
+
+  <!-- Info -->
+  <div style="margin-top:var(--sp-12);padding:var(--sp-5) var(--sp-8);background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--r-lg);max-width:480px;text-align:left;">
+    <div style="font-weight:600;font-size:13px;color:var(--clr-text);margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2);">
+      <i data-lucide="info" style="width:15px;height:15px;color:var(--clr-blue);"></i>
+      Why am I seeing this?
+    </div>
+    <ul style="font-size:13px;color:var(--clr-text-muted);padding-left:var(--sp-5);display:flex;flex-direction:column;gap:var(--sp-2);">
+      <li>You are not logged in or your session has expired.</li>
+      <li>Your account role does not have access to this section.</li>
+      <li>You followed a link that requires higher privileges.</li>
+    </ul>
+    <p style="font-size:12px;color:var(--clr-text-dim);margin-top:var(--sp-4);">
+      If you believe this is an error, contact your system administrator.
+    </p>
+  </div>
+
+  <!-- Footer -->
+  <div style="margin-top:var(--sp-12);font-size:12px;color:var(--clr-text-dim);">
+    EduManage School Management System &nbsp;·&nbsp; <a href="{% url 'login' %}" style="color:var(--clr-teal);">Return to Login</a>
+  </div>
+</div>
+
+<script src="{% static 'js/sms.js' %}"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

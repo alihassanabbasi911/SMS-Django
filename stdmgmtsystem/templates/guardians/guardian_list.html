@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Guardians{% endblock %}
+{% block topbar_title %}Guardian Records{% endblock %}
+{% block sidebar_nav %}
+  {% if request.user.profile.role == 'admin' %}{% include "components/sidebar_admin.html" %}
+  {% else %}{% include "components/sidebar_clerk.html" %}{% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="#">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Guardians</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Guardian Records</h1>
+    <p class="page-subtitle">{{ total_guardians|default:210 }} guardians registered across all students.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" onclick="SMS.Modal.open('pending-updates-modal')">
+      <i data-lucide="clock" style="width:15px;height:15px;"></i> Pending Updates
+      <span class="nav-badge" style="position:relative;top:0;right:0;margin-left:6px;display:inline-block;">3</span>
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="shield" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_guardians|default:210 }}">210</div><div class="stat-label">Total Guardians</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="clock" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ pending_updates|default:3 }}">3</div><div class="stat-label">Pending Update Requests</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="check-circle" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ verified|default:198 }}">198</div><div class="stat-label">Verified Records</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon emerald"><i data-lucide="alert-circle" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ incomplete|default:12 }}">12</div><div class="stat-label">Incomplete Records</div></div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="input-group" style="flex:1;max-width:340px;">
+    <i data-lucide="search" class="input-icon"></i>
+    <input type="text" class="form-control" placeholder="Search by guardian name, student, CNIC…" id="guardian-search" />
+  </div>
+  <select class="form-control" style="width:auto;min-width:140px;">
+    <option value="">All Relations</option>
+    <option>Father</option>
+    <option>Mother</option>
+    <option>Uncle</option>
+    <option>Aunt</option>
+    <option>Legal Guardian</option>
+  </select>
+  <select class="form-control" style="width:auto;min-width:140px;">
+    <option value="">All Status</option>
+    <option>Verified</option>
+    <option>Incomplete</option>
+    <option>Pending Update</option>
+  </select>
+  <button class="btn btn-ghost" onclick="document.getElementById('guardian-search').value='';document.querySelectorAll('#guardian-table tbody tr').forEach(r=>r.style.display='')">
+    <i data-lucide="x" style="width:14px;height:14px;"></i> Clear
+  </button>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-wrapper" style="border:none;border-radius:0;">
+    <table class="sms-table" id="guardian-table">
+      <thead>
+        <tr>
+          <th class="sortable">Guardian</th>
+          <th>Relation</th>
+          <th>CNIC</th>
+          <th>Phone</th>
+          <th>Ward (Student)</th>
+          <th>Class</th>
+          <th>Status</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for guardian in guardians|default:'' %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:var(--sp-3);">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">
+                {{ guardian.name|first|upper }}A
+              </div>
+              <div>
+                <div class="cell-primary">{{ guardian.name }}</div>
+                <div style="font-size:11px;color:var(--clr-text-dim);">{{ guardian.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ guardian.relation }}</td>
+          <td class="cell-mono">{{ guardian.cnic }}</td>
+          <td class="cell-mono">{{ guardian.phone }}</td>
+          <td class="cell-primary">{{ guardian.student_name }}</td>
+          <td>{{ guardian.class_name }}</td>
+          <td><span class="badge badge-emerald">Verified</span></td>
+          <td style="text-align:right;">
+            <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+              <a href="{% url 'guardian_edit' guardian.pk %}" class="btn btn-sm btn-ghost"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <!-- Demo rows -->
+        {% for row in "KA,Khalid Ali,Father,35201-1234567-1,0321-1234567,Fatima Ali,Grade 9-A,emerald|TH,Tariq Hassan,Father,35202-7654321-3,0322-7654321,Usman Hassan,Grade 9-B,emerald|IK,Imran Khan,Father,35203-1122334-5,0333-1122334,Zara Khan,Grade 10-A,emerald|RM,Raza Malik,Uncle,35204-5544332-1,0311-5544332,Ali Raza,Grade 10-B,red|NA,Noor Ahmed,Mother,35205-9988776-7,0344-9988776,Sara Noor,Grade 11-A,emerald|AK,Arif Kayani,Father,35206-3344556-9,0301-3344556,Mohsin Kayani,Grade 12-A,emerald|SM,Sajid Mahmood,Father,35207-6677889-1,0300-6677889,Hira Mahmood,Grade 9-A,orange|FN,Farida Naz,Mother,35208-2233445-3,0316-2233445,Omar Farooq,Grade 11-B,emerald"|split:"|" %}
+        {% with p=row|split:"," %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:var(--sp-3);">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">{{ p.0 }}</div>
+              <div>
+                <div class="cell-primary">{{ p.1 }}</div>
+                <div style="font-size:11px;color:var(--clr-text-dim);">{{ p.1|lower|cut:" " }}@gmail.com</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:13px;">{{ p.2 }}</td>
+          <td class="cell-mono">{{ p.3 }}</td>
+          <td class="cell-mono">{{ p.4 }}</td>
+          <td class="cell-primary">{{ p.5 }}</td>
+          <td style="font-size:13px;color:var(--clr-text-muted);">{{ p.6 }}</td>
+          <td>
+            <span class="badge badge-{{ p.7 }}">
+              {% if p.7 == 'emerald' %}Verified{% elif p.7 == 'orange' %}Pending{% else %}Incomplete{% endif %}
+            </span>
+          </td>
+          <td style="text-align:right;">
+            <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+              <button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('view-guardian-modal')">
+                <i data-lucide="eye" style="width:13px;height:13px;"></i>
+              </button>
+              <a href="{% url 'guardian_edit' 1 %}" class="btn btn-sm btn-ghost">
+                <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);">
+    <span style="font-size:12px;color:var(--clr-text-dim);">
+      Showing <strong style="color:var(--clr-text);">1–8</strong> of <strong style="color:var(--clr-text);">{{ total_guardians|default:210 }}</strong> guardians
+    </span>
+    <div class="pagination" style="padding:0;">
+      <button class="page-btn" disabled><i data-lucide="chevron-left" style="width:14px;height:14px;"></i></button>
+      <button class="page-btn active">1</button>
+      <button class="page-btn">2</button>
+      <button class="page-btn">3</button>
+      <span style="color:var(--clr-text-dim);padding:0 4px;">…</span>
+      <button class="page-btn">27</button>
+      <button class="page-btn"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick View Modal -->
+<div class="modal-overlay" id="view-guardian-modal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <span class="modal-title">Guardian Details</span>
+      <button class="modal-close" data-modal-close="view-guardian-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-6);padding-bottom:var(--sp-5);border-bottom:1px solid var(--clr-border);">
+        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--clr-text-inv);">KA</div>
+        <div>
+          <div style="font-size:17px;font-weight:700;color:var(--clr-text);">Khalid Ali</div>
+          <div style="font-size:13px;color:var(--clr-text-dim);">Father · Ward: Fatima Ali (Grade 9-A)</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+        <div class="profile-meta-row"><span class="profile-meta-key">CNIC</span><span class="profile-meta-val" style="font-family:var(--font-mono);">35201-1234567-1</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Phone</span><span class="profile-meta-val" style="font-family:var(--font-mono);">0321-1234567</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Email</span><span class="profile-meta-val">khalidali@gmail.com</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Occupation</span><span class="profile-meta-val">Civil Engineer</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Address</span><span class="profile-meta-val">House 45, Johar Town, Lahore</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Status</span><span class="profile-meta-val"><span class="badge badge-emerald">Verified</span></span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="view-guardian-modal">Close</button>
+      <a href="{% url 'guardian_edit' 1 %}" class="btn btn-primary">
+        <i data-lucide="edit-2" style="width:14px;height:14px;"></i> Edit Record
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Pending Updates Modal -->
+<div class="modal-overlay" id="pending-updates-modal">
+  <div class="modal" style="max-width:580px;">
+    <div class="modal-header">
+      <span class="modal-title">Pending Guardian Update Requests</span>
+      <button class="modal-close" data-modal-close="pending-updates-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      {% for row in "Fatima Ali,Grade 9-A,Phone number,0321-1234567 → 0312-9876543|Ali Raza,Grade 10-B,Home address,New address: House 12 DHA Lahore|Sara Noor,Grade 11-A,Emergency contact,New: Nadia Noor (Aunt) 0333-5566778"|split:"|" %}
+      {% with p=row|split:"," %}
+      <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--clr-border);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);">
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:13.5px;color:var(--clr-text);margin-bottom:4px;">{{ p.0 }} <span style="font-weight:400;color:var(--clr-text-dim);">({{ p.1 }})</span></div>
+            <div style="font-size:12px;color:var(--clr-text-dim);margin-bottom:var(--sp-2);">Requesting change to: <span style="color:var(--clr-orange);font-weight:600;">{{ p.2 }}</span></div>
+            <div style="font-size:13px;color:var(--clr-text-muted);">{{ p.3 }}</div>
+          </div>
+          <div style="display:flex;gap:var(--sp-2);flex-shrink:0;">
+            <button class="btn btn-sm btn-success" onclick="SMS.Toast.show('Update approved','success')">
+              <i data-lucide="check" style="width:12px;height:12px;"></i> Approve
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="SMS.Toast.show('Update rejected','error')">
+              <i data-lucide="x" style="width:12px;height:12px;"></i> Reject
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="pending-updates-modal">Close</button>
+      <button class="btn btn-success" onclick="SMS.Toast.show('All updates approved','success');SMS.Modal.close('pending-updates-modal')">
+        <i data-lucide="check-circle" style="width:14px;height:14px;"></i> Approve All
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+document.getElementById('guardian-search')?.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#guardian-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload Results{% endblock %}
+{% block topbar_title %}Result Upload{% endblock %}
+
+{% block sidebar_nav %}
+  {% include "components/sidebar_teacher.html" %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'teacher_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Upload Results</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Upload Exam Results</h1>
+    <p class="page-subtitle">Enter marks for assigned students. Results require admin approval.</p>
+  </div>
+</div>
+
+<form method="POST">
+  {% csrf_token %}
+
+  <div class="two-col" style="align-items:start;">
+
+    <!-- LEFT SIDE -->
+    <div style="display:flex;flex-direction:column;gap:var(--sp-6);">
+
+      <!-- EXAM + COURSE -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Select Exam & Course</div>
+        </div>
+
+        <div class="card-body">
+
+          <div class="form-group">
+            <label class="form-label">Exam</label>
+
+            <select class="form-control" name="exam_id" required>
+              <option value="">— Select Exam —</option>
+              {% for exam in exams %}
+                <option value="{{ exam.id }}">
+                  {{ exam.name }} — {{ exam.startDate|default:"No Date" }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-top:var(--sp-4);">
+            <label class="form-label">Course</label>
+
+            <select class="form-control" name="course_id" required>
+              <option value="">— Select Course —</option>
+              {% for course in courses %}
+                <option value="{{ course.id }}">
+                  {{ course.name }} - {{ course.code }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- TOTAL MARKS (DYNAMIC) -->
+          <div class="form-group" style="margin-top:var(--sp-4);">
+            <label class="form-label">Total Marks</label>
+
+            <input type="number"
+                   id="totalMarks"
+                   class="form-control"
+                   name="total_marks"
+                   value="100"
+                   min="1"
+                   required>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MARK ENTRY -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Manual Entry</div>
+        </div>
+
+        <div class="card-body">
+
+          <div class="table-wrapper" style="border:1px solid var(--clr-border);border-radius:var(--r-md);">
+
+            <table class="sms-table">
+
+              <thead>
+                <tr>
+                  <th>Roll No.</th>
+                  <th>Student</th>
+                  <th>Marks</th>
+                  <th>Grade</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {% for student in class_students %}
+                <tr>
+
+                  <td class="cell-mono">
+                    {{ student.userProfile.username }}
+                    <input type="hidden" name="student_ids" value="{{ student.id }}">
+                  </td>
+
+                  <td class="cell-primary">
+                    {{ student.userProfile.first_name }} {{ student.userProfile.last_name }}
+                  </td>
+
+                  <td>
+                    <input type="number"
+                           class="form-control marks-input"
+                           style="width:100px;height:34px;"
+                           min="0"
+                           name="marks_{{ student.id }}"
+                           oninput="updateGrade(this)">
+                  </td>
+
+                  <td class="grade-cell">—</td>
+                  <td class="status-cell">—</td>
+
+                </tr>
+                {% endfor %}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <div style="margin-top:var(--sp-4);display:flex;justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">
+              Submit Results
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="card">
+
+      <div class="card-header">
+        <div class="card-title">Upload History</div>
+      </div>
+
+      <div class="table-wrapper">
+
+        <table class="sms-table">
+
+          <thead>
+            <tr>
+              <th>Exam</th>
+              <th>Course</th>
+              <th>Student</th>
+              <th>Marks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for upload in upload_history %}
+            <tr>
+
+              <td>{{ upload.exam.name }}</td>
+              <td>{{ upload.course.name }}</td>
+              <td class="cell-mono">{{ upload.student.userProfile.username }}</td>
+              <td class="cell-mono">
+                {{ upload.marks_obtained }}/{{ upload.total_marks }}
+              </td>
+
+              <td>
+                {% if upload.is_approved %}
+                  <span class="badge badge-emerald">Approved</span>
+                {% else %}
+                  <span class="badge badge-orange">Pending</span>
+                {% endif %}
+              </td>
+
+            </tr>
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+
+/* GLOBAL TOTAL MARKS TRACKING */
+function getTotalMarks() {
+    const t = parseFloat(document.getElementById("totalMarks").value);
+    return isNaN(t) || t <= 0 ? 1 : t;
+}
+
+/* DYNAMIC GRADE ENGINE */
+function updateGrade(input) {
+
+    const row = input.closest('tr');
+
+    const marks = parseFloat(input.value);
+    const total = getTotalMarks();
+    const passing = total * 0.4;
+
+    const gradeCell = row.querySelector('.grade-cell');
+    const statusCell = row.querySelector('.status-cell');
+
+    if (isNaN(marks)) {
+        gradeCell.innerHTML = '—';
+        statusCell.innerHTML = '—';
+        return;
+    }
+
+    const pct = Math.round((marks / total) * 100);
+
+    const grade =
+        pct >= 90 ? 'A+' :
+        pct >= 80 ? 'A'  :
+        pct >= 70 ? 'B'  :
+        pct >= 60 ? 'C'  :
+        pct >= 50 ? 'D'  : 'F';
+
+    const badge =
+        pct >= 80 ? 'badge-emerald' :
+        pct >= 60 ? 'badge-teal' :
+        pct >= 40 ? 'badge-orange' :
+        'badge-red';
+
+    gradeCell.innerHTML = `<span class="badge ${badge}">${grade} (${pct}%)</span>`;
+
+    statusCell.innerHTML = marks >= passing
+        ? `<span class="badge badge-emerald">Pass</span>`
+        : `<span class="badge badge-red">Fail</span>`;
+}
+
+/* Recalculate all rows when total marks changes */
+document.getElementById("totalMarks").addEventListener("input", function () {
+    document.querySelectorAll(".marks-input").forEach(inp => updateGrade(inp));
+});
+</script>
+{% endblock %}
+

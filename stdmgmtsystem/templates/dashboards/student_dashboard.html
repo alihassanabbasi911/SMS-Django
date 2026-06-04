@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Student Dashboard{% endblock %}
+{% block topbar_title %}Student Portal{% endblock %}
+{% block sidebar_nav %}
+    {% include "components/sidebar_student.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">
+        Welcome, {{ request.user.first_name|default:request.user.username }}
+    </h1>
+    <p class="page-subtitle">
+        Roll No. {{ student.roll_number }}
+    </p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="stat-card teal">
+        <div class="stat-value">{{ student.average|default:"0" }}%</div>
+        <div class="stat-label">Average</div>
+    </div>
+
+
+
+    <div class="stat-card emerald">
+        <div class="stat-value">{{ student.attendance|default:"0" }}%</div>
+        <div class="stat-label">Attendance</div>
+    </div>
+
+    <div class="stat-card orange">
+        <div class="stat-value">{{ recent_results|length }}</div>
+        <div class="stat-label">Results</div>
+    </div>
+</div>
+
+<div class="two-col">
+
+    <!-- Recent Results -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Recent Results</div>
+        </div>
+
+        <div class="card-body">
+
+            {% for result in recent_results %}
+                <div class="result-subject">
+                    <div class="result-subject-header">
+                        <span>{{ result.subject }}</span>
+                        <span>{{ result.obtained }}/{{ result.total }}</span>
+                    </div>
+
+                    <div class="progress-bar">
+                            <div class="progress-fill"
+                                style="width: '{{ result.percentage }} %';">
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p>No results available.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- Today's Classes -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Today's Classes</div>
+        </div>
+
+        <div class="card-body">
+
+            {% for class in todays_classes %}
+                <div class="announcement-item">
+                    <strong>{{ class.course.name }}</strong>
+                    <br>
+                    <small>
+                        {{ class.start_time }} - {{ class.end_time }}
+                    </small>
+                </div>
+            {% empty %}
+                <p>No classes today.</p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Announcements -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Announcements</div>
+    </div>
+
+    <div class="card-body">
+
+        {% for announcement in announcements %}
+            <div class="announcement-item">
+                <div style="font-weight:600;">
+                    {{ announcement.title }}
+                </div>
+                <div class="announcement-preview">
+                    {{ announcement.description|truncatechars:120 }}
+                </div>
+            </div>
+        {% empty %}
+            <p>No announcements available.</p>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}

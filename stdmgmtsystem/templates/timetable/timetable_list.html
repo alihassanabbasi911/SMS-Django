@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Timetable — List View{% endblock %}
+{% block topbar_title %}Timetable{% endblock %}
+
+{% block sidebar_nav %}
+
+{% if request.user.is_superuser %}
+    {% include "components/sidebar_admin.html" %}
+
+{% elif request.user.is_staff %}
+    {% include "components/sidebar_teacher.html" %}
+
+{% else %}
+    {% include "components/sidebar_student.html" %}
+{% endif %}
+
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Timetable</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Timetable</h1>
+    <p class="page-subtitle">All scheduled class slots for the current term.</p>
+  </div>
+
+  <div class="page-actions">
+    <a href="{% url 'timetable_grid' %}" class="btn btn-secondary">
+      <i data-lucide="grid" style="width:15px;height:15px;"></i>
+      Grid View
+    </a>
+    <a href="{% url 'timetable_create' %}" class="btn btn-primary">
+      <i data-lucide="plus" style="width:15px;height:15px;"></i>
+      Add Slot
+    </a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="calendar"></i></div>
+    <div>
+      <div class="stat-value">{{ total_slots }}</div>
+      <div class="stat-label">Total Slots</div>
+    </div>
+  </div>
+
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="layout-grid"></i></div>
+    <div>
+      <div class="stat-value">{{ classes_scheduled }}</div>
+      <div class="stat-label">Classes Scheduled</div>
+    </div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="briefcase"></i></div>
+    <div>
+      <div class="stat-value">{{ teachers_active }}</div>
+      <div class="stat-label">Teachers Active</div>
+    </div>
+  </div>
+
+  <div class="stat-card red">
+    <div class="stat-icon red"><i data-lucide="alert-circle"></i></div>
+    <div>
+      <div class="stat-value">{{ conflicts }}</div>
+      <div class="stat-label">Conflicts</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="card">
+  <div class="table-wrapper" style="border:none;border-radius:0;">
+    <table class="sms-table">
+
+      <thead>
+        <tr>
+          <th>Class</th>
+          <th>Day</th>
+          <th>Time</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Room</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for slot in timetable_slots %}
+
+        <tr>
+          <td class="cell-primary">
+            {{ slot.class_field.name|default:slot.class_name }}
+          </td>
+
+          <td>{{ slot.day }}</td>
+
+          <td class="cell-mono">
+            {{ slot.start_time|time:"H:i" }}–{{ slot.end_time|time:"H:i" }}
+          </td>
+
+          <td>{{ slot.subject }}</td>
+
+          <td>
+            {{ slot.teacher.get_full_name|default:slot.teacher }}
+          </td>
+
+          <td>
+            {{ slot.room.name|default:slot.room }}
+          </td>
+
+          <td style="text-align:right;">
+            <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+
+              <a href="#" class="btn btn-sm btn-ghost">
+                <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+              </a>
+
+              <button class="btn btn-sm btn-ghost"
+                      style="color:var(--clr-red);"
+                      onclick="SMS.Confirm.show('Delete this slot?', null, {title:'Confirm',confirmText:'Delete',danger:true})">
+
+                <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+              </button>
+
+            </div>
+          </td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+          <td colspan="7" style="text-align:center;padding:20px;color:var(--clr-text-dim);">
+            No timetable slots available.
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  lucide.createIcons();
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ student.get_full_name|default:"Student Detail" }}{% endblock %}
+{% block topbar_title %}Student Detail{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <a href="{% url 'student_list' %}">Students</a>
+  <span class="sep">/</span>
+  <span class="current">{{ student.get_full_name|default:"Fatima Ali" }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Student Profile</h1>
+    <p class="page-subtitle">View and manage full student record.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'student_edit' student.pk|default:1 %}" class="btn btn-secondary">
+      <i data-lucide="edit-2" style="width:15px;height:15px;"></i> Edit
+    </a>
+    <button class="btn btn-danger" onclick="SMS.Confirm.show('Remove this student from the system?',null,{title:'Delete Student',confirmText:'Delete',danger:true})">
+      <i data-lucide="trash-2" style="width:15px;height:15px;"></i> Delete
+    </button>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:var(--sp-6);align-items:start;">
+
+  <!-- Left: Profile Card -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+    <div class="card" style="text-align:center;padding:var(--sp-8) var(--sp-6);">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:var(--clr-text-inv);margin:0 auto var(--sp-4);">
+        {{ student.first_name|first|upper|default:"F" }}{{ student.last_name|first|upper|default:"A" }}
+      </div>
+      <div style="font-size:18px;font-weight:700;color:var(--clr-text);">{{ student.get_full_name|default:"Fatima Ali" }}</div>
+      <div style="margin:var(--sp-3) 0;"><span class="badge badge-emerald">Active</span></div>
+      <div style="font-size:13px;color:var(--clr-text-dim);">{{ student.email|default:"fatima.ali@school.edu" }}</div>
+
+      <div style="margin-top:var(--sp-6);border-top:1px solid var(--clr-border);padding-top:var(--sp-4);text-align:left;">
+        <div class="profile-meta-row"><span class="profile-meta-key">Roll No.</span><span class="profile-meta-val" style="font-family:var(--font-mono);">{{ student.roll_number|default:"2024-001" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Class</span><span class="profile-meta-val">{{ student.class_name|default:"Grade 9-A" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Section</span><span class="profile-meta-val">A</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Enrolled</span><span class="profile-meta-val" style="font-family:var(--font-mono);">{{ student.enrolled_at|date:"d M Y"|default:"12 Oct 2024" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">DOB</span><span class="profile-meta-val" style="font-family:var(--font-mono);">{{ student.dob|date:"d M Y"|default:"15 Mar 2010" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Gender</span><span class="profile-meta-val">{{ student.gender|default:"Female" }}</span></div>
+      </div>
+    </div>
+
+    <!-- Guardian Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Guardian Information</div>
+        <a href="{% url 'guardian_edit' student.guardian.pk|default:1 %}" class="btn btn-sm btn-ghost">
+          <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+        </a>
+      </div>
+      <div class="card-body" style="padding:var(--sp-4) var(--sp-5);">
+        <div class="profile-meta-row"><span class="profile-meta-key">Name</span><span class="profile-meta-val">{{ student.guardian.name|default:"Khalid Ali" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Relation</span><span class="profile-meta-val">{{ student.guardian.relation|default:"Father" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Phone</span><span class="profile-meta-val" style="font-family:var(--font-mono);">{{ student.guardian.phone|default:"0321-1234567" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">CNIC</span><span class="profile-meta-val" style="font-family:var(--font-mono);">{{ student.guardian.cnic|default:"35201-1234567-1" }}</span></div>
+        <div class="profile-meta-row"><span class="profile-meta-key">Occupation</span><span class="profile-meta-val">{{ student.guardian.occupation|default:"Engineer" }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Tabs Panel -->
+  <div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-results">Results</button>
+      <button class="tab-btn" data-tab="tab-exams">Exams</button>
+      <button class="tab-btn" data-tab="tab-timetable">Timetable</button>
+      <button class="tab-btn" data-tab="tab-announcements">Announcements</button>
+    </div>
+
+    <!-- Results Tab -->
+    <div id="tab-results" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Academic Results</div>
+            <div class="card-subtitle">Mid-Term Examinations 2024</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--sp-4);">
+            <div style="text-align:right;">
+              <div style="font-size:22px;font-weight:700;color:var(--clr-teal);">76%</div>
+              <div style="font-size:11px;color:var(--clr-text-dim);">Overall Average</div>
+            </div>
+            <span class="badge badge-teal" style="font-size:14px;padding:6px 12px;">B+</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="result-subject"><div class="result-subject-header"><span class="result-subject-name">Mathematics</span><span class="result-subject-score">82/100</span></div><div class="progress-bar"><div class="progress-fill" data-width="82"></div></div></div>
+          <div class="result-subject" style="margin-top:var(--sp-4);"><div class="result-subject-header"><span class="result-subject-name">Physics</span><span class="result-subject-score">74/100</span></div><div class="progress-bar"><div class="progress-fill" data-width="74"></div></div></div>
+          <div class="result-subject" style="margin-top:var(--sp-4);"><div class="result-subject-header"><span class="result-subject-name">English</span><span class="result-subject-score">88/100</span></div><div class="progress-bar"><div class="progress-fill" data-width="88"></div></div></div>
+          <div class="result-subject" style="margin-top:var(--sp-4);"><div class="result-subject-header"><span class="result-subject-name">Chemistry</span><span class="result-subject-score">65/100</span></div><div class="progress-bar"><div class="progress-fill orange" data-width="65"></div></div></div>
+          <div class="result-subject" style="margin-top:var(--sp-4);"><div class="result-subject-header"><span class="result-subject-name">Urdu</span><span class="result-subject-score">79/100</span></div><div class="progress-bar"><div class="progress-fill" data-width="79"></div></div></div>
+          <div class="result-subject" style="margin-top:var(--sp-4);"><div class="result-subject-header"><span class="result-subject-name">Pakistan Studies</span><span class="result-subject-score">71/100</span></div><div class="progress-bar"><div class="progress-fill" data-width="71"></div></div></div>
+        </div>
+        <div class="card-footer" style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-secondary btn-sm"><i data-lucide="download" style="width:13px;height:13px;"></i> Export Result Card</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exams Tab -->
+    <div id="tab-exams" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Exam Schedule</div></div>
+        <div class="table-wrapper" style="border:none;border-radius:0;">
+          <table class="sms-table">
+            <thead><tr><th>Exam</th><th>Subject</th><th>Date</th><th>Venue</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="cell-primary">Mid-Term 2024</td><td>Mathematics</td><td class="cell-mono">20 Oct 2024</td><td>Hall A</td><td><span class="badge badge-orange">Upcoming</span></td></tr>
+              <tr><td class="cell-primary">Mid-Term 2024</td><td>English</td><td class="cell-mono">22 Oct 2024</td><td>Hall B</td><td><span class="badge badge-orange">Upcoming</span></td></tr>
+              <tr><td class="cell-primary">Unit Test 1</td><td>Physics</td><td class="cell-mono">10 Oct 2024</td><td>Lab Hall</td><td><span class="badge badge-emerald">Completed</span></td></tr>
+              <tr><td class="cell-primary">Monthly — Sep</td><td>All Subjects</td><td class="cell-mono">28 Sep 2024</td><td>Hall A</td><td><span class="badge badge-emerald">Completed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timetable Tab -->
+    <div id="tab-timetable" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Weekly Timetable — Grade 9-A</div></div>
+        <div class="card-body" style="overflow-x:auto;">
+          <div class="timetable-grid" style="min-width:600px;">
+            <div class="tt-cell tt-header"></div>
+            <div class="tt-cell tt-header">Monday</div>
+            <div class="tt-cell tt-header">Tuesday</div>
+            <div class="tt-cell tt-header">Wednesday</div>
+            <div class="tt-cell tt-header">Thursday</div>
+            <div class="tt-cell tt-header">Friday</div>
+
+            <div class="tt-cell tt-time">08:00</div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Room 201</span></div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">English</span><span class="tt-class-room">Room 105</span></div>
+            <div class="tt-cell tt-class blue"><span class="tt-class-name">Physics</span><span class="tt-class-room">Lab 1</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free Period</span></div>
+            <div class="tt-cell tt-class emerald"><span class="tt-class-name">Urdu</span><span class="tt-class-room">Room 103</span></div>
+
+            <div class="tt-cell tt-time">10:00</div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">English</span><span class="tt-class-room">Room 105</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Room 201</span></div>
+            <div class="tt-cell tt-class emerald"><span class="tt-class-name">Chemistry</span><span class="tt-class-room">Lab 2</span></div>
+            <div class="tt-cell tt-class blue"><span class="tt-class-name">Physics</span><span class="tt-class-room">Lab 1</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Room 201</span></div>
+
+            <div class="tt-cell tt-time">12:00</div>
+            <div class="tt-cell" style="background:var(--clr-surface-2);"><span style="font-size:11px;color:var(--clr-text-dim);">Lunch Break</span></div>
+            <div class="tt-cell" style="background:var(--clr-surface-2);"><span style="font-size:11px;color:var(--clr-text-dim);">Lunch Break</span></div>
+            <div class="tt-cell" style="background:var(--clr-surface-2);"><span style="font-size:11px;color:var(--clr-text-dim);">Lunch Break</span></div>
+            <div class="tt-cell" style="background:var(--clr-surface-2);"><span style="font-size:11px;color:var(--clr-text-dim);">Lunch Break</span></div>
+            <div class="tt-cell" style="background:var(--clr-surface-2);"><span style="font-size:11px;color:var(--clr-text-dim);">Lunch Break</span></div>
+
+            <div class="tt-cell tt-time">13:00</div>
+            <div class="tt-cell tt-class blue"><span class="tt-class-name">Physics</span><span class="tt-class-room">Lab 1</span></div>
+            <div class="tt-cell tt-class emerald"><span class="tt-class-name">Urdu</span><span class="tt-class-room">Room 103</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Room 201</span></div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">English</span><span class="tt-class-room">Room 105</span></div>
+            <div class="tt-cell tt-class blue"><span class="tt-class-name">Chemistry</span><span class="tt-class-room">Lab 2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcements Tab -->
+    <div id="tab-announcements" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Relevant Announcements</div></div>
+        <div style="padding:var(--sp-2) 0;">
+          <div class="announcement-item"><div class="announcement-dot"></div><div><div class="announcement-date">15 Oct 2024</div><div class="announcement-title">Mid-term exam schedule released</div><div class="announcement-preview">All students please review the exam timetable posted on the board.</div></div></div>
+          <div class="announcement-item"><div class="announcement-dot" style="background:var(--clr-orange);"></div><div><div class="announcement-date">10 Oct 2024</div><div class="announcement-title">Library hours extended to 6PM</div><div class="announcement-preview">Students may use library resources until 6PM on weekdays.</div></div></div>
+          <div class="announcement-item"><div class="announcement-dot" style="background:var(--clr-blue);"></div><div><div class="announcement-date">05 Oct 2024</div><div class="announcement-title">Sports Day registrations open</div><div class="announcement-preview">Register for sports events before October 30th.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>lucide.createIcons();</script>{% endblock %}

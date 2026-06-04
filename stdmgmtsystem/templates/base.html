@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SMS{% endblock %} — EduManage</title>
+  <meta name="description" content="School Management System" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Icons (Lucide via CDN) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{% static 'css/sms.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% block body %}
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="brand-icon">E</div>
+      <div class="brand-text">
+        <span class="brand-name">EduManage</span>
+        <span class="brand-sub">School Management</span>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sidebar-nav" id="sidebar-nav">
+      {% block sidebar_nav %}{% endblock %}
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">
+          {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="sidebar-user-role">{{ request.user.profile.role|default:"User"|capfirst }}</div>
+        </div>
+        <button class="btn-ghost btn btn-icon btn-sm" onclick="SMS.Modal.open('logout-modal')" title="Logout">
+          <i data-lucide="log-out" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- ── Main Content ── -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="topbar-hamburger btn btn-icon" id="sidebar-hamburger">
+        <i data-lucide="menu" style="width:18px;height:18px;"></i>
+      </button>
+
+      <span class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</span>
+
+      <div class="topbar-right">
+       
+
+        <!-- Theme Toggle -->
+        <button class="topbar-btn" onclick="SMS.Theme.toggle()" title="Toggle theme">
+          <i data-lucide="sun" style="width:16px;height:16px;"></i>
+        </button>
+
+      
+        
+
+        <!-- User Avatar -->
+        <div class="dropdown">
+          <div class="topbar-avatar" data-dropdown="user-menu">
+            {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
+          </div>
+          <div class="dropdown-menu" id="user-menu">
+            <div style="padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--clr-border);">
+              <div style="font-weight:600;font-size:13px;color:var(--clr-text);">{{ request.user.get_full_name|default:request.user.username }}</div>
+              <div style="font-size:11px;color:var(--clr-text-dim);">{{ request.user.email }}</div>
+            </div>
+            <a href="{% url 'profile_view' %}" class="dropdown-item">
+              <i data-lucide="user" style="width:15px;height:15px;"></i> My Profile
+            </a>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item danger" onclick="SMS.Modal.open('logout-modal')">
+              <i data-lucide="log-out" style="width:15px;height:15px;"></i> Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      {% block breadcrumbs %}{% endblock %}
+      {% block alerts %}
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" data-dismiss="6000">
+              <i data-lucide="{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}x-circle{% elif message.tags == 'warning' %}alert-triangle{% else %}info{% endif %}" class="alert-icon"></i>
+              <div class="alert-body">{{ message }}</div>
+              <button class="btn-ghost btn btn-icon btn-sm alert-close" style="margin-left:auto;">
+                <i data-lucide="x" style="width:14px;height:14px;"></i>
+              </button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endblock %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="padding:var(--sp-5) var(--sp-8);border-top:1px solid var(--clr-border);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--clr-text-dim);">
+      <span>© {% now "Y" %} EduManage School Management System</span>
+      <span>v1.0.0</span>
+    </footer>
+  </div>
+</div>
+{% endblock %}
+
+<!-- ── Logout Modal ── -->
+<div class="modal-overlay" id="logout-modal">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-header">
+      <span class="modal-title">Confirm Logout</span>
+      <button class="modal-close" data-modal-close="logout-modal">
+        <i data-lucide="x" style="width:14px;height:14px;"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--clr-text-muted);font-size:14px;">Are you sure you want to logout from EduManage?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="logout-modal">Cancel</button>
+      <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Logout</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="{% static 'js/sms.js' %}"></script>
+<script>lucide.createIcons();</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

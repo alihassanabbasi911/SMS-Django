@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Results{% endblock %}
+{% block topbar_title %}Results Overview{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Results</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Results Overview</h1>
+    <p class="page-subtitle">All exam results across every class and subject.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" onclick="window.print()">
+      <i data-lucide="printer" style="width:15px;height:15px;"></i> Print Report
+    </button>
+    <a href="{% url 'result_approval' %}" class="btn btn-primary">
+      <i data-lucide="check-square" style="width:15px;height:15px;"></i> Pending Approvals
+      <span class="nav-badge" style="position:relative;top:0;right:0;margin-left:6px;display:inline-block;">3</span>
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="file-text" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_submissions|default:18 }}">18</div><div class="stat-label">Total Submissions</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="clock" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ pending|default:3 }}">3</div><div class="stat-label">Awaiting Approval</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="check-circle" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ approved|default:13 }}">13</div><div class="stat-label">Approved</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon emerald"><i data-lucide="x-circle" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ rejected|default:2 }}">2</div><div class="stat-label">Rejected</div></div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <div class="input-group" style="flex:1;max-width:320px;">
+    <i data-lucide="search" class="input-icon"></i>
+    <input type="text" class="form-control" placeholder="Search by exam, teacher, class…" id="result-search" />
+  </div>
+  <select class="form-control" style="width:auto;min-width:150px;" id="filter-exam">
+    <option value="">All Exams</option>
+    <option>Mid-Term 2024</option>
+    <option>Unit Test 1</option>
+    <option>Monthly Assessment</option>
+    <option>Quarterly 2024</option>
+  </select>
+  <select class="form-control" style="width:auto;min-width:140px;" id="filter-class">
+    <option value="">All Classes</option>
+    <option>Grade 9-A</option><option>Grade 9-B</option>
+    <option>Grade 10-A</option><option>Grade 10-B</option>
+    <option>Grade 11-A</option><option>Grade 11-B</option>
+    <option>Grade 12-A</option><option>Grade 12-B</option>
+  </select>
+  <select class="form-control" style="width:auto;min-width:130px;" id="filter-status">
+    <option value="">All Status</option>
+    <option>Pending</option>
+    <option>Approved</option>
+    <option>Rejected</option>
+  </select>
+  <button class="btn btn-ghost" onclick="clearResultFilters()">
+    <i data-lucide="x" style="width:14px;height:14px;"></i> Clear
+  </button>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-all">All Results</button>
+  <button class="tab-btn" data-tab="tab-class-summary">Class Summary</button>
+  <button class="tab-btn" data-tab="tab-subject-summary">Subject Summary</button>
+</div>
+
+<!-- All Results Tab -->
+<div id="tab-all" class="tab-panel">
+  <div class="card">
+    <div class="table-wrapper" style="border:none;border-radius:0;">
+      <table class="sms-table" id="result-table">
+        <thead>
+          <tr>
+            <th class="sortable">Exam</th>
+            <th>Subject</th>
+            <th class="sortable">Class</th>
+            <th>Teacher</th>
+            <th>Students</th>
+            <th>Avg Score</th>
+            <th>Pass Rate</th>
+            <th class="sortable">Submitted</th>
+            <th>Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for result in results|default:'' %}
+          <tr>
+            <td class="cell-primary">{{ result.exam_name }}</td>
+            <td>{{ result.subject }}</td>
+            <td>{{ result.class_name }}</td>
+            <td>{{ result.teacher_name }}</td>
+            <td class="cell-mono">{{ result.student_count }}</td>
+            <td class="cell-mono">{{ result.avg_score }}%</td>
+            <td><span class="badge {% if result.pass_rate >= 80 %}badge-emerald{% elif result.pass_rate >= 60 %}badge-teal{% else %}badge-red{% endif %}">{{ result.pass_rate }}%</span></td>
+            <td class="cell-mono">{{ result.submitted_at|date:"d M Y" }}</td>
+            <td><span class="badge badge-{% if result.status == 'approved' %}emerald{% elif result.status == 'pending' %}orange{% else %}red{% endif %}">{{ result.status|capfirst }}</span></td>
+            <td style="text-align:right;"><button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('result-detail-modal')"><i data-lucide="eye" style="width:13px;height:13px;"></i></button></td>
+          </tr>
+          {% empty %}
+          {% for row in "Mid-Term 2024,Mathematics,Grade 9-A,Mr. Ahmed Raza,28,78,92,14 Oct 2024,Pending|Mid-Term 2024,English,Grade 10-A,Ms. Sana Malik,26,74,88,15 Oct 2024,Pending|Mid-Term 2024,Physics,Grade 11-B,Mr. Bilal Chaudhry,24,71,83,15 Oct 2024,Pending|Unit Test 1,Physics,Grade 11-B,Mr. Bilal Chaudhry,24,81,95,10 Oct 2024,Approved|Unit Test 1,Chemistry,Grade 10-A,Ms. Hira Fatima,26,68,79,09 Oct 2024,Approved|Monthly Assessment,Mathematics,Grade 9-A,Mr. Ahmed Raza,28,75,89,05 Oct 2024,Approved|Monthly Assessment,English,Grade 9-B,Ms. Sana Malik,26,72,85,05 Oct 2024,Approved|Quarterly 2024,All Subjects,Grade 9-A,Mr. Ahmed Raza,28,69,82,28 Sep 2024,Approved|Quarterly 2024,All Subjects,Grade 10-A,Ms. Sana Malik,26,73,87,28 Sep 2024,Rejected|Unit Test 1,Urdu,Grade 9-B,Ms. Hira Fatima,26,77,91,08 Oct 2024,Approved"|split:"|" %}
+          {% with p=row|split:"," %}
+          <tr>
+            <td class="cell-primary">{{ p.0 }}</td>
+            <td style="font-size:13px;color:var(--clr-text-muted);">{{ p.1 }}</td>
+            <td style="font-size:13px;">{{ p.2 }}</td>
+            <td style="font-size:12px;color:var(--clr-text-muted);">{{ p.3 }}</td>
+            <td class="cell-mono">{{ p.4 }}</td>
+            <td>
+              <span style="font-family:var(--font-mono);font-size:13px;color:{% if p.5|add:0 >= 80 %}var(--clr-emerald){% elif p.5|add:0 >= 60 %}var(--clr-teal){% else %}var(--clr-orange){% endif %};">{{ p.5 }}%</span>
+            </td>
+            <td><span class="badge {% if p.6|add:0 >= 90 %}badge-emerald{% elif p.6|add:0 >= 75 %}badge-teal{% else %}badge-orange{% endif %}">{{ p.6 }}%</span></td>
+            <td class="cell-mono" style="font-size:12px;">{{ p.7 }}</td>
+            <td><span class="badge badge-{% if p.8 == 'Approved' %}emerald{% elif p.8 == 'Pending' %}orange{% else %}red{% endif %}">{{ p.8 }}</span></td>
+            <td style="text-align:right;">
+              <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('result-detail-modal')">
+                  <i data-lucide="eye" style="width:13px;height:13px;"></i>
+                </button>
+                {% if p.8 == 'Pending' %}
+                <a href="{% url 'result_approval' %}" class="btn btn-sm btn-success">
+                  <i data-lucide="check" style="width:13px;height:13px;"></i>
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination -->
+    <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);">
+      <span style="font-size:12px;color:var(--clr-text-dim);">
+        Showing <strong style="color:var(--clr-text);">1–10</strong> of <strong style="color:var(--clr-text);">{{ total_submissions|default:18 }}</strong> submissions
+      </span>
+      <div class="pagination" style="padding:0;">
+        <button class="page-btn" disabled><i data-lucide="chevron-left" style="width:14px;height:14px;"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Class Summary Tab -->
+<div id="tab-class-summary" class="tab-panel" style="display:none;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Performance by Class — Mid-Term 2024</div>
+      <select class="form-control" style="height:34px;width:auto;min-width:180px;">
+        <option>Mid-Term 2024</option>
+        <option>Unit Test 1</option>
+        <option>Monthly Assessment</option>
+      </select>
+    </div>
+    <div class="table-wrapper" style="border:none;border-radius:0;">
+      <table class="sms-table">
+        <thead>
+          <tr>
+            <th class="sortable">Class</th>
+            <th>Students</th>
+            <th class="sortable">Class Avg</th>
+            <th>Highest</th>
+            <th>Lowest</th>
+            <th>Pass Rate</th>
+            <th>Top Student</th>
+            <th>Results Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in "Grade 9-A,28,76,98,32,89,Zara Khan (98%),Approved|Grade 9-B,26,71,94,28,83,Omar Farooq (94%),Approved|Grade 10-A,27,74,96,35,86,Hira Mahmood (96%),Pending|Grade 10-B,25,69,91,30,78,Mohsin Kayani (91%),Approved|Grade 11-A,24,72,95,38,81,Fatima Ali (95%),Approved|Grade 11-B,22,78,97,40,91,Ali Hassan (97%),Approved|Grade 12-A,21,81,99,42,93,Sara Noor (99%),Pending|Grade 12-B,20,75,93,36,85,Usman Hassan (93%),Approved"|split:"|" %}
+          {% with p=row|split:"," %}
+          <tr>
+            <td class="cell-primary">{{ p.0 }}</td>
+            <td class="cell-mono">{{ p.1 }}</td>
+            <td>
+              <span style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:{% if p.2|add:0 >= 80 %}var(--clr-emerald){% elif p.2|add:0 >= 70 %}var(--clr-teal){% else %}var(--clr-orange){% endif %};">
+                {{ p.2 }}%
+              </span>
+            </td>
+            <td class="cell-mono" style="color:var(--clr-emerald);">{{ p.3 }}%</td>
+            <td class="cell-mono" style="color:var(--clr-red);">{{ p.4 }}%</td>
+            <td><span class="badge {% if p.5|add:0 >= 90 %}badge-emerald{% elif p.5|add:0 >= 80 %}badge-teal{% else %}badge-orange{% endif %}">{{ p.5 }}%</span></td>
+            <td style="font-size:12px;color:var(--clr-text-muted);">{{ p.6 }}</td>
+            <td><span class="badge badge-{% if p.7 == 'Approved' %}emerald{% else %}orange{% endif %}">{{ p.7 }}</span></td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Subject Summary Tab -->
+<div id="tab-subject-summary" class="tab-panel" style="display:none;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Performance by Subject — Mid-Term 2024</div>
+      <select class="form-control" style="height:34px;width:auto;min-width:180px;">
+        <option>Mid-Term 2024</option>
+        <option>Unit Test 1</option>
+      </select>
+    </div>
+    <div class="card-body">
+      {% for row in "Mathematics,82,teal|English,76,orange|Physics,71,blue|Chemistry,68,emerald|Urdu,78,teal|Pakistan Studies,73,orange|Islamiat,80,emerald|Biology,65,red"|split:"|" %}
+      {% with p=row|split:"," %}
+      <div class="result-subject" style="margin-bottom:var(--sp-5);">
+        <div class="result-subject-header">
+          <span class="result-subject-name" style="font-size:14px;">{{ p.0 }}</span>
+          <span class="result-subject-score">School Avg: <strong style="color:var(--clr-text);">{{ p.1 }}%</strong></span>
+        </div>
+        <div class="progress-bar" style="height:10px;">
+          <div class="progress-fill {% if p.1|add:0 < 70 %}orange{% endif %}" data-width="{{ p.1 }}"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:var(--sp-2);">
+          <span style="font-size:11px;color:var(--clr-text-dim);">Across all classes</span>
+          <span style="font-size:11px;color:var(--clr-text-dim);">
+            {% if p.1|add:0 >= 80 %}Above target{% elif p.1|add:0 >= 70 %}On track{% else %}Below target{% endif %}
+          </span>
+        </div>
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Result Detail Modal -->
+<div class="modal-overlay" id="result-detail-modal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <span class="modal-title">Mid-Term Mathematics — Grade 9-A</span>
+      <button class="modal-close" data-modal-close="result-detail-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      <!-- Summary bar -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--clr-border);border-bottom:1px solid var(--clr-border);">
+        {% for row in "28,Students|78%,Avg Score|92%,Pass Rate|Mr. Ahmed,Teacher"|split:"|" %}
+        {% with p=row|split:"," %}
+        <div style="padding:var(--sp-4);background:var(--clr-surface-2);text-align:center;">
+          <div style="font-size:18px;font-weight:700;color:var(--clr-text);">{{ p.0 }}</div>
+          <div style="font-size:11px;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;">{{ p.1 }}</div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+      <!-- Student marks table -->
+      <div style="max-height:360px;overflow-y:auto;">
+        <table class="sms-table">
+          <thead style="position:sticky;top:0;z-index:1;">
+            <tr>
+              <th>Roll No.</th>
+              <th>Student</th>
+              <th>Marks</th>
+              <th>%</th>
+              <th>Grade</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in "2024-001,Fatima Ali,82,82,A,Pass|2024-002,Usman Hassan,74,74,B,Pass|2024-003,Zara Khan,98,98,A+,Pass|2024-004,Ali Raza,35,35,F,Fail|2024-005,Sara Noor,68,68,C,Pass|2024-006,Mohsin Kayani,91,91,A+,Pass|2024-007,Hira Mahmood,77,77,B,Pass|2024-008,Omar Farooq,55,55,D,Pass"|split:"|" %}
+            {% with p=row|split:"," %}
+            <tr>
+              <td class="cell-mono">{{ p.0 }}</td>
+              <td class="cell-primary">{{ p.1 }}</td>
+              <td class="cell-mono">{{ p.2 }}/100</td>
+              <td class="cell-mono">{{ p.3 }}%</td>
+              <td><span class="badge {% if p.4 == 'A+' or p.4 == 'A' %}badge-emerald{% elif p.4 == 'B' or p.4 == 'C' %}badge-teal{% elif p.4 == 'D' %}badge-orange{% else %}badge-red{% endif %}">{{ p.4 }}</span></td>
+              <td><span class="badge badge-{% if p.5 == 'Pass' %}emerald{% else %}red{% endif %}">{{ p.5 }}</span></td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="result-detail-modal">Close</button>
+      <a href="{% url 'result_approval' %}" class="btn btn-primary">
+        <i data-lucide="check-square" style="width:14px;height:14px;"></i> Review for Approval
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+document.getElementById('result-search')?.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#result-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+function clearResultFilters() {
+  document.getElementById('result-search').value = '';
+  document.getElementById('filter-exam').value = '';
+  document.getElementById('filter-class').value = '';
+  document.getElementById('filter-status').value = '';
+  document.querySelectorAll('#result-table tbody tr').forEach(r => r.style.display = '');
+}
+</script>
+{% endblock %}

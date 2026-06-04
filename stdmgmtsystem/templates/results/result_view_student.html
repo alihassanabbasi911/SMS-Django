@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Results{% endblock %}
+{% block topbar_title %}My Academic Results{% endblock %}
+
+{% block sidebar_nav %}
+{% include "components/sidebar_student.html" %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'student_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">My Results</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">My Results</h1>
+    <p class="page-subtitle">Academic performance across all exams.</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Result Card</div>
+      <div class="card-subtitle">
+        Academic performance summary
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrapper" style="border:none;">
+    <table class="sms-table">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Total</th>
+          <th>Obtained</th>
+          <th>Percentage</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for result in results %}
+        <tr>
+          <td class="cell-primary">{{ result.subject }}</td>
+          <td>{{ result.total }}</td>
+          <td class="cell-mono">{{ result.obtained }}</td>
+          <td class="cell-mono">{{ result.percentage }}%</td>
+          <td>
+            <span class="badge">{{ result.grade }}</span>
+          </td>
+          <td>
+            <span class="badge {% if result.passed %}badge-emerald{% else %}badge-red{% endif %}">
+              {% if result.passed %}Pass{% else %}Fail{% endif %}
+            </span>
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align:center;padding:20px;color:var(--clr-text-dim);">
+            No results available.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+</script>
+{% endblock %}

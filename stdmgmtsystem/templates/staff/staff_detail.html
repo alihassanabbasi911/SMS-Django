@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ staff.get_full_name|default:"Staff Profile" }}{% endblock %}
+{% block topbar_title %}Staff Profile{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <a href="{% url 'staff_list' %}">Staff</a>
+  <span class="sep">/</span>
+  <span class="current">{{ staff.get_full_name|default:"Mr. Ahmed Raza" }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Staff Profile</h1>
+    <p class="page-subtitle">Full staff record, assignments and upload history.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" onclick="SMS.Modal.open('edit-staff-modal')">
+      <i data-lucide="edit-2" style="width:15px;height:15px;"></i> Edit
+    </button>
+    <button class="btn btn-danger"
+      onclick="SMS.Confirm.show('Remove this staff member from the system? This cannot be undone.',null,{title:'Remove Staff',confirmText:'Remove',danger:true})">
+      <i data-lucide="trash-2" style="width:15px;height:15px;"></i> Remove
+    </button>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:280px 1fr;gap:var(--sp-6);align-items:start;">
+
+  <!-- Left: Profile card + meta -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+
+    <div class="profile-card">
+      <div class="profile-avatar">
+        {{ staff.first_name|first|upper|default:"A" }}{{ staff.last_name|first|upper|default:"R" }}
+        <div class="profile-avatar-edit">
+          <i data-lucide="camera" style="width:12px;height:12px;"></i>
+        </div>
+      </div>
+      <div class="profile-name">{{ staff.get_full_name|default:"Mr. Ahmed Raza" }}</div>
+      <div class="profile-role-badge">{{ staff.designation|default:"Mathematics Teacher" }}</div>
+      <div style="font-size:13px;color:var(--clr-text-dim);">{{ staff.email|default:"ahmed.raza@school.edu" }}</div>
+
+      <div class="profile-meta w-full">
+        <div class="profile-meta-row">
+          <span class="profile-meta-key">Username</span>
+          <span class="profile-meta-val" style="font-family:var(--font-mono);">{{ staff.username|default:"ahmed.raza" }}</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-key">Department</span>
+          <span class="profile-meta-val">{{ staff.department|default:"Sciences" }}</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-key">Phone</span>
+          <span class="profile-meta-val" style="font-family:var(--font-mono);">{{ staff.phone|default:"0321-1234567" }}</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-key">Joined</span>
+          <span class="profile-meta-val" style="font-family:var(--font-mono);">{{ staff.date_joined|date:"d M Y"|default:"01 Jan 2020" }}</span>
+        </div>
+        <div class="profile-meta-row">
+          <span class="profile-meta-key">Status</span>
+          <span class="profile-meta-val"><span class="badge badge-emerald">Active</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subjects taught -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Subjects &amp; Classes</div></div>
+      <div class="card-body" style="padding:var(--sp-4);">
+        {% for row in "Mathematics,Grade 9-A|Mathematics,Grade 10-A|Mathematics,Grade 9-B"|split:"|" %}
+        {% with p=row|split:"," %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-2) 0;border-bottom:1px solid var(--clr-border);">
+          <span style="font-size:13px;font-weight:500;color:var(--clr-text);">{{ p.0 }}</span>
+          <span class="badge badge-muted no-dot">{{ p.1 }}</span>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Account Security -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Account</div></div>
+      <div class="card-body" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--clr-text);">Reset Password</div>
+            <div style="font-size:12px;color:var(--clr-text-dim);">Generate a new temporary password</div>
+          </div>
+          <button class="btn btn-sm btn-secondary"
+            onclick="SMS.Confirm.show('Generate and send a new temporary password for this staff member?',()=>SMS.Toast.show('Temporary password sent','success'),{title:'Reset Password',confirmText:'Reset',danger:false})">
+            Reset
+          </button>
+        </div>
+        <div style="height:1px;background:var(--clr-border);"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--clr-text);">Deactivate Account</div>
+            <div style="font-size:12px;color:var(--clr-text-dim);">Block login access temporarily</div>
+          </div>
+          <button class="btn btn-sm btn-danger"
+            onclick="SMS.Confirm.show('Deactivate this staff account? They will not be able to login.',null,{title:'Deactivate Account',confirmText:'Deactivate',danger:true})">
+            Deactivate
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Tabs -->
+  <div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="sd-schedule">Schedule</button>
+      <button class="tab-btn" data-tab="sd-results">Result History</button>
+      <button class="tab-btn" data-tab="sd-personal">Personal Info</button>
+    </div>
+
+    <!-- Schedule Tab -->
+    <div id="sd-schedule" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Weekly Teaching Schedule</div>
+          <a href="{% url 'timetable_grid' %}" class="btn btn-sm btn-secondary">Full Timetable</a>
+        </div>
+        <div class="card-body" style="overflow-x:auto;padding:var(--sp-4);">
+          <div class="timetable-grid" style="min-width:580px;">
+            <div class="tt-cell tt-header" style="font-size:10px;">TIME</div>
+            <div class="tt-cell tt-header">Monday</div>
+            <div class="tt-cell tt-header">Tuesday</div>
+            <div class="tt-cell tt-header">Wednesday</div>
+            <div class="tt-cell tt-header">Thursday</div>
+            <div class="tt-cell tt-header">Friday</div>
+
+            <div class="tt-cell tt-time">08:00</div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 9-A · R201</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 9-B · R201</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 9-A · R201</span></div>
+
+            <div class="tt-cell tt-time">10:00</div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 10-A · R201</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 10-A · R201</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+
+            <div class="tt-cell tt-time">13:00</div>
+            <div class="tt-cell tt-class blue"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 9-B · R201</span></div>
+            <div class="tt-cell tt-class"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 9-A · R201</span></div>
+            <div class="tt-cell tt-class orange"><span class="tt-class-name">Mathematics</span><span class="tt-class-room">Grade 10-A · R201</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+            <div class="tt-cell"><span style="font-size:11px;color:var(--clr-text-dim);">Free</span></div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div style="display:flex;gap:var(--sp-5);font-size:12px;color:var(--clr-text-dim);">
+            <span><strong style="color:var(--clr-text);">9</strong> periods / week</span>
+            <span><strong style="color:var(--clr-text);">3</strong> classes assigned</span>
+            <span><strong style="color:var(--clr-text);">Room 201</strong> primary room</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result History Tab -->
+    <div id="sd-results" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Result Upload History</div>
+          <span class="badge badge-teal no-dot">{{ staff.total_uploads|default:8 }} uploads total</span>
+        </div>
+        <div class="table-wrapper" style="border:none;border-radius:0;">
+          <table class="sms-table">
+            <thead>
+              <tr><th>Exam</th><th>Class</th><th>Students</th><th>Avg Score</th><th>Submitted</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="cell-primary">Mid-Term Mathematics</td><td>Grade 9-A</td><td>28</td><td class="cell-mono">78%</td><td class="cell-mono">14 Oct 2024</td><td><span class="badge badge-orange">Pending</span></td></tr>
+              <tr><td class="cell-primary">Mid-Term Mathematics</td><td>Grade 10-A</td><td>27</td><td class="cell-mono">74%</td><td class="cell-mono">14 Oct 2024</td><td><span class="badge badge-orange">Pending</span></td></tr>
+              <tr><td class="cell-primary">Unit Test 1</td><td>Grade 9-A</td><td>28</td><td class="cell-mono">81%</td><td class="cell-mono">05 Oct 2024</td><td><span class="badge badge-emerald">Approved</span></td></tr>
+              <tr><td class="cell-primary">Monthly Assessment</td><td>Grade 9-A</td><td>28</td><td class="cell-mono">75%</td><td class="cell-mono">28 Sep 2024</td><td><span class="badge badge-emerald">Approved</span></td></tr>
+              <tr><td class="cell-primary">Quarterly 2024</td><td>Grade 9-A</td><td>28</td><td class="cell-mono">69%</td><td class="cell-mono">20 Sep 2024</td><td><span class="badge badge-red">Rejected</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Info Tab -->
+    <div id="sd-personal" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Personal Details</div>
+          <button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('edit-staff-modal')">
+            <i data-lucide="edit-2" style="width:13px;height:13px;"></i> Edit
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="form-grid-2" style="margin-bottom:var(--sp-5);">
+            <div><div class="form-label">Full Name</div><div style="font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.get_full_name|default:"Ahmed Raza" }}</div></div>
+            <div><div class="form-label">Designation</div><div style="font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.designation|default:"Mathematics Teacher" }}</div></div>
+            <div><div class="form-label">Email</div><div style="font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.email|default:"ahmed.raza@school.edu" }}</div></div>
+            <div><div class="form-label">Phone</div><div style="font-family:var(--font-mono);font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.phone|default:"0321-1234567" }}</div></div>
+            <div><div class="form-label">CNIC</div><div style="font-family:var(--font-mono);font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.cnic|default:"35201-1234567-9" }}</div></div>
+            <div><div class="form-label">Date of Birth</div><div style="font-family:var(--font-mono);font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.dob|date:"d M Y"|default:"15 Jun 1985" }}</div></div>
+            <div><div class="form-label">Qualification</div><div style="font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.qualification|default:"M.Sc Mathematics" }}</div></div>
+            <div><div class="form-label">Joining Date</div><div style="font-family:var(--font-mono);font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;border-bottom:1px solid var(--clr-border);">{{ staff.date_joined|date:"d M Y"|default:"01 Jan 2020" }}</div></div>
+          </div>
+          <div><div class="form-label">Home Address</div><div style="font-size:14px;color:var(--clr-text);font-weight:500;padding:var(--sp-3) 0;">{{ staff.address|default:"House 12, Street 5, Model Town, Lahore" }}</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal-overlay" id="edit-staff-modal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <span class="modal-title">Edit Staff Member</span>
+      <button class="modal-close" data-modal-close="edit-staff-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" class="form-control" value="{{ staff.first_name|default:'Ahmed' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" class="form-control" value="{{ staff.last_name|default:'Raza' }}" />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Designation</label>
+          <input type="text" class="form-control" value="{{ staff.designation|default:'Mathematics Teacher' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-control">
+            <option selected>Sciences</option>
+            <option>Languages</option>
+            <option>Social Studies</option>
+            <option>Administration</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" value="{{ staff.email|default:'ahmed.raza@school.edu' }}" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Phone</label>
+          <input type="tel" class="form-control" value="{{ staff.phone|default:'0321-1234567' }}" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="edit-staff-modal">Cancel</button>
+      <button class="btn btn-primary" onclick="SMS.Toast.show('Staff record updated','success');SMS.Modal.close('edit-staff-modal')">
+        <i data-lucide="save" style="width:14px;height:14px;"></i> Save Changes
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}<script>lucide.createIcons();</script>{% endblock %}

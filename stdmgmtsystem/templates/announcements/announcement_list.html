@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Announcements{% endblock %}
+{% block topbar_title %}Announcements{% endblock %}
+
+{% block sidebar_nav %}
+  {% if request.user.is_superuser %}
+    {% include "components/sidebar_admin.html" %}
+  {% elif request.user.is_staff %}
+    {% include "components/sidebar_teacher.html" %}
+  {% else %}
+    {% include "components/sidebar_student.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <span class="current">Announcements</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Announcements</h1>
+    <p class="page-subtitle">School-wide announcements and updates.</p>
+  </div>
+
+  {% if request.user.is_superuser %}
+  <div class="page-actions">
+    <a href="{% url 'announcement_create' %}" class="btn btn-primary">
+      <i data-lucide="plus" style="width:15px;height:15px;"></i>
+      Post Announcement
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+
+
+
+<!-- Announcements -->
+<div style="display:flex;flex-direction:column;gap:var(--sp-4);">
+
+  {% for ann in announcements %}
+
+  <a href="{% url 'announcement_detail' ann.id %}" style="text-decoration:none;">
+
+    <div class="card"
+         style="transition:box-shadow var(--t-fast),border-color var(--t-fast);cursor:pointer;"
+         onmouseover="this.style.borderColor='var(--clr-border-light)'"
+         onmouseout="this.style.borderColor='var(--clr-border)'">
+
+      <div class="card-body"
+           style="display:flex;gap:var(--sp-5);align-items:flex-start;">
+
+        <!-- ICON BLOCK -->
+        {% if ann.category == 'Urgent' %}
+          <div style="width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--clr-red-muted);">
+            <i data-lucide="alert-triangle" style="width:22px;height:22px;color:var(--clr-red);"></i>
+          </div>
+        {% elif ann.category == 'Events' %}
+          <div style="width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--clr-orange-muted);">
+            <i data-lucide="calendar" style="width:22px;height:22px;color:var(--clr-orange);"></i>
+          </div>
+        {% else %}
+          <div style="width:48px;height:48px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--clr-teal-muted);">
+            <i data-lucide="megaphone" style="width:22px;height:22px;color:var(--clr-teal);"></i>
+          </div>
+        {% endif %}
+
+        <!-- CONTENT -->
+        <div style="flex:1;min-width:0;">
+
+          <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:6px;flex-wrap:wrap;">
+
+            <span style="font-size:15px;font-weight:700;color:var(--clr-text);">
+              {{ ann.title }}
+            </span>
+
+            <span class="
+              {% if ann.category == 'Urgent' %}
+                badge-red
+              {% elif ann.category == 'Events' %}
+                badge-orange
+              {% else %}
+                badge-teal
+              {% endif %}
+              no-dot
+            ">
+              {{ ann.category }}
+            </span>
+
+          </div>
+
+          <div style="font-size:13px;color:var(--clr-text-muted);margin-bottom:var(--sp-3);">
+            {{ ann.body }}
+          </div>
+
+          <div style="display:flex;align-items:center;gap:var(--sp-4);font-size:12px;color:var(--clr-text-dim);">
+            <span>{{ ann.date }}</span>
+            <span>Posted by Admin</span>
+          </div>
+
+        </div>
+
+        <i data-lucide="chevron-right"
+           style="width:18px;height:18px;color:var(--clr-text-dim);flex-shrink:0;margin-top:14px;">
+        </i>
+
+      </div>
+    </div>
+
+  </a>
+
+  {% empty %}
+    <p style="color:var(--clr-text-muted);">No announcements available.</p>
+  {% endfor %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  lucide.createIcons();
+</script>
+{% endblock %}

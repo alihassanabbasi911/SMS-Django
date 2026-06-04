@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Timetable{% endblock %}
+{% block topbar_title %}Weekly Timetable{% endblock %}
+
+{% block sidebar_nav %}
+
+
+{% if request.user.is_staff %}
+    {% include "components/sidebar_teacher.html" %}
+{% else %}
+    {% include "components/sidebar_student.html" %}
+{% endif %}
+
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Timetable</h1>
+    <p class="page-subtitle">All scheduled class slots for the current term.</p>
+  </div>
+
+  
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" style="margin-bottom:var(--sp-6);">
+
+<!-- TABLE -->
+<div class="card">
+  <div class="table-wrapper" style="border:none;border-radius:0;">
+
+    <table class="sms-table" id="timetable-table">
+
+      <thead>
+        <tr>
+          
+          <th>Day</th>
+          <th>Time</th>
+          <th>Subject</th>
+          <th>Teacher</th>
+          <th>Room</th>
+         
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for slot in timetable_slots %}
+
+        <tr>
+          
+          <td>{{ slot.day }}</td>
+          <td class="cell-mono">
+            {{ slot.start_time }}–{{ slot.end_time }}
+          </td>
+          <td>{{ slot.course }}</td>
+          <td>{{ slot.teacher.userProfile.first_name }} {{ slot.teacher.userProfile.last_name }}</td>
+          <td>{{ slot.room }}</td>
+
+          <td style="text-align:right;">
+            <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+
+              
+
+             
+
+            </div>
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align:center;color:var(--clr-text-dim);padding:20px;">
+            No timetable slots available.
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+

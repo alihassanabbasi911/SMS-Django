@@ -1,0 +1,35 @@
+{% comment %}components/sidebar_student.html{% endcomment %}
+<div class="nav-section">
+  <div class="nav-section-label">Overview</div>
+  <a href="{% url 'student_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard
+  </a>
+</div>
+
+<div class="nav-section">
+  <div class="nav-section-label">Academic</div>
+  <a href="{% url 'timetable_list' %}" class="nav-item {% if 'timetable' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="calendar" class="nav-icon"></i> Timetable
+  </a>
+  <a href="{% url 'result_view_student' %}" class="nav-item {% if 'result' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="bar-chart-2" class="nav-icon"></i> My Results
+  </a>
+</div>
+
+<div class="nav-section">
+  <div class="nav-section-label">Information</div>
+  <a href="{% url 'announcement_list' %}" class="nav-item {% if 'announcement' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="megaphone" class="nav-icon"></i> Announcements
+  </a>
+  <a href="{% url 'guardian_view' %}" class="nav-item {% if 'guardian' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="shield" class="nav-icon"></i> Guardian Info
+  </a>
+</div>
+
+
+<div class="nav-section">
+  <div class="nav-section-label">Account</div>
+  <a href="{% url 'profile_view' %}" class="nav-item {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="user-circle" class="nav-icon"></i> Profile
+  </a>
+</div>

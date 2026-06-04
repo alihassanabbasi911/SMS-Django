@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+{% block topbar_title %}Teacher Dashboard{% endblock %}
+
+{% block sidebar_nav %}
+  {% include "components/sidebar_teacher.html" %}
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      Hello, {{ request.user.first_name|default:request.user.username }}
+    </h1>
+    <p class="page-subtitle">
+      Manage your classes, assessments, and result workflow efficiently.
+    </p>
+  </div>
+
+  <div class="page-actions">
+    <a href="{% url 'result_upload' %}" class="btn btn-primary">
+      <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i>
+      Upload Results
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid fade-in-up">
+
+  <div class="stat-card teal">
+    <div class="stat-icon teal">
+      <i data-lucide="users"></i>
+    </div>
+    <div>
+      <div class="stat-value">{{ total_students|default:0 }}</div>
+      <div class="stat-label">My Students</div>
+    </div>
+  </div>
+
+  <div class="stat-card orange">
+    <div class="stat-icon orange">
+      <i data-lucide="book-open"></i>
+    </div>
+    <div>
+      <div class="stat-value">{{ assigned_classes|default:0 }}</div>
+      <div class="stat-label">Assigned Classes</div>
+    </div>
+  </div>
+
+  <div class="stat-card blue">
+    <div class="stat-icon blue">
+      <i data-lucide="clipboard-list"></i>
+    </div>
+    <div>
+      <div class="stat-value">{{ active_exams|default:0 }}</div>
+      <div class="stat-label">Active Exams</div>
+    </div>
+  </div>
+
+  <div class="stat-card red">
+    <div class="stat-icon emerald">
+      <i data-lucide="check-square"></i>
+    </div>
+    <div>
+      <div class="stat-value">{{ results_uploaded|default:0 }}</div>
+      <div class="stat-label">Results Uploaded</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="two-col" style="align-items:start;">
+
+  <!-- LEFT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-6);">
+
+    <!-- Result Upload History -->
+    <div class="card">
+
+      <div class="card-header">
+        <div class="card-title">
+          Recent Result Uploads
+        </div>
+
+        <a href="{% url 'result_upload' %}"
+           class="btn btn-sm btn-primary">
+          <i data-lucide="upload-cloud"></i>
+          Upload New
+        </a>
+      </div>
+
+      <div class="table-wrapper" style="border:none;border-radius:0;">
+
+        <table class="sms-table">
+          <thead>
+            <tr>
+              <th>Exam</th>
+              <th>Course</th>
+              <th>Uploaded</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for upload in recent_uploads %}
+
+            <tr>
+              <td class="cell-primary">
+                {{ upload.exam.name|default:"—" }}
+              </td>
+
+              <td>
+                {{ upload.course.name|default:"—" }}
+              </td>
+
+              <td class="cell-mono">
+                {{ upload.created_at|date:"d M Y, h:i A" }}
+              </td>
+
+              <td>
+                {% if upload.is_approved %}
+                  <span class="badge badge-emerald">Approved</span>
+                {% else %}
+                  <span class="badge badge-orange">Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+              <td colspan="4"
+                  style="text-align:center;color:var(--clr-text-dim);">
+                No uploads yet.
+              </td>
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-6);">
+
+    <!-- Assigned Classes -->
+    <div class="card">
+
+      <div class="card-header">
+        <div class="card-title">
+          My Assigned Classes
+        </div>
+      </div>
+
+      <div class="card-body"
+           style="display:flex;flex-direction:column;gap:var(--sp-3);">
+
+        {% for cls in assigned_classes_list %}
+
+        <div style="
+          display:flex;
+          align-items:center;
+          justify-content:space-between;
+          padding:var(--sp-3) var(--sp-4);
+          background:var(--clr-surface-2);
+          border-radius:var(--r-md);
+        ">
+
+          <div>
+            <div style="
+              font-weight:600;
+              font-size:13.5px;
+              color:var(--clr-text);
+            ">
+              {{ cls.name|default:"Unnamed Class" }}
+            </div>
+
+            <div style="
+              font-size:12px;
+              color:var(--clr-text-dim);
+            ">
+              
+              · {{ cls.student_count|default:0 }} students
+            </div>
+          </div>
+
+        
+
+        </div>
+
+        {% empty %}
+
+        <div style="
+          padding:var(--sp-4);
+          text-align:center;
+          color:var(--clr-text-dim);
+        ">
+          No assigned classes.
+        </div>
+
+        {% endfor %}
+
+      </div>
+    </div>
+
+    <!-- Active Exams -->
+    <div class="card">
+
+      <div class="card-header">
+        <div class="card-title">Active Exams</div>
+
+        
+      </div>
+
+      <div style="padding:var(--sp-2) 0;">
+
+        {% for exam in active_exam_list %}
+
+        <div class="announcement-item">
+
+          <div class="announcement-dot"
+               data-color="{{ exam.color|default:'blue' }}">
+          </div>
+
+          <div style="flex:1;">
+            <div class="announcement-date">
+              Deadline: {{ exam.endDate|date:"d M Y"|default:"—" }}
+            </div>
+
+            <div style="
+              font-weight:600;
+              font-size:13.5px;
+              color:var(--clr-text);
+              margin:4px 0;
+            ">
+              {{ exam.name }}
+            </div>
+
+            <div style="
+              font-size:12px;
+              color:var(--clr-text-dim);
+            ">
+              All Classes
+            </div>
+          </div>
+
+          <span class="badge {{ exam.badge|default:'badge-orange' }}">
+            Ongoing
+          </span>
+
+        </div>
+
+        {% empty %}
+          <div class="announcement-item">
+            No active exams.
+          </div>
+        {% endfor %}
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  lucide.createIcons();
+</script>
+{% endblock %}

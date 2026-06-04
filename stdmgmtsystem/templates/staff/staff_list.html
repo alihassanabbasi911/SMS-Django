@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Staff{% endblock %}
+{% block topbar_title %}Staff Management{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Staff</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Staff Members</h1>
+    <p class="page-subtitle">{{ total_staff|default:34 }} staff members across all departments.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" onclick="SMS.Modal.open('add-staff-modal')">
+      <i data-lucide="user-plus" style="width:15px;height:15px;"></i> Add Staff
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="briefcase" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_staff|default:34 }}">34</div><div class="stat-label">Total Staff</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="book-open" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_teachers|default:22 }}">22</div><div class="stat-label">Teachers</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="clipboard" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_clerks|default:5 }}">5</div><div class="stat-label">Clerks</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon emerald"><i data-lucide="settings" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_admin|default:7 }}">7</div><div class="stat-label">Admin / Support</div></div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <div class="input-group" style="flex:1;max-width:340px;">
+    <i data-lucide="search" class="input-icon"></i>
+    <input type="text" class="form-control" placeholder="Search by name, subject, designation…" id="staff-search" />
+  </div>
+  <select class="form-control" style="width:auto;min-width:140px;" id="filter-role">
+    <option value="">All Roles</option>
+    <option>Teacher</option>
+    <option>Clerk</option>
+    <option>Admin</option>
+    <option>Support</option>
+  </select>
+  <select class="form-control" style="width:auto;min-width:150px;" id="filter-dept">
+    <option value="">All Departments</option>
+    <option>Mathematics</option>
+    <option>Sciences</option>
+    <option>Languages</option>
+    <option>Social Studies</option>
+    <option>Administration</option>
+  </select>
+  <select class="form-control" style="width:auto;min-width:120px;">
+    <option value="">All Status</option>
+    <option>Active</option>
+    <option>On Leave</option>
+    <option>Inactive</option>
+  </select>
+  <button class="btn btn-ghost" onclick="clearStaffFilters()">
+    <i data-lucide="x" style="width:14px;height:14px;"></i> Clear
+  </button>
+</div>
+
+<!-- Tabs: Table / Cards -->
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-table">
+    <i data-lucide="list" style="width:13px;height:13px;display:inline;margin-right:4px;"></i> Table View
+  </button>
+  <button class="tab-btn" data-tab="tab-cards">
+    <i data-lucide="layout-grid" style="width:13px;height:13px;display:inline;margin-right:4px;"></i> Card View
+  </button>
+</div>
+
+<!-- Table View -->
+<div id="tab-table" class="tab-panel">
+  <div class="card">
+    <div class="table-wrapper" style="border:none;border-radius:0;">
+      <table class="sms-table" id="staff-table">
+        <thead>
+          <tr>
+            <th class="sortable">Staff Member</th>
+            <th class="sortable">Designation</th>
+            <th>Department</th>
+            <th>Subjects / Role</th>
+            <th class="sortable">Joined</th>
+            <th>Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in staff|default:'' %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">
+                  {{ member.first_name|first }}{{ member.last_name|first }}
+                </div>
+                <div>
+                  <div class="cell-primary">{{ member.get_full_name }}</div>
+                  <div style="font-size:11px;color:var(--clr-text-dim);">{{ member.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ member.designation }}</td>
+            <td>{{ member.department }}</td>
+            <td>{{ member.subjects }}</td>
+            <td class="cell-mono">{{ member.joined|date:"d M Y" }}</td>
+            <td><span class="badge badge-emerald">Active</span></td>
+            <td style="text-align:right;">
+              <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost"><i data-lucide="eye" style="width:13px;height:13px;"></i></button>
+                <button class="btn btn-sm btn-ghost"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+                <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"
+                  onclick="SMS.Confirm.show('Remove this staff member?',null,{title:'Remove Staff',confirmText:'Remove',danger:true})">
+                  <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          {% for row in "AR,Ahmed Raza,Mr.,Mathematics Teacher,Sciences,Mathematics,01 Jan 2020,Active,teal|SM,Sana Malik,Ms.,English Teacher,Languages,English / Literature,15 Mar 2019,Active,orange|BC,Bilal Chaudhry,Mr.,Physics Teacher,Sciences,Physics / Chemistry,10 Jun 2021,Active,blue|HF,Hira Fatima,Ms.,Chemistry Teacher,Sciences,Chemistry / Biology,22 Aug 2022,Active,emerald|TQ,Tariq Qureshi,Mr.,Pak Studies Teacher,Social Studies,Pak Studies / Islamiat,05 Feb 2018,Active,teal|QA,Qasim Ansari,Mr.,Islamiat Teacher,Social Studies,Islamiat / Arabic,11 Nov 2020,Active,orange|NA,Nadia Arif,Ms.,Clerk,Administration,—,03 Sep 2021,Active,blue|SA,Saad Ahmed,Mr.,Clerk,Administration,—,17 Jul 2022,Active,emerald|FA,Farhan Ali,Mr.,IT Support,Administration,—,28 Apr 2019,On Leave,orange"|split:"|" %}
+          {% with p=row|split:"," %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--clr-{{ p.8 }}),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">{{ p.0 }}</div>
+                <div>
+                  <div class="cell-primary">{{ p.2 }} {{ p.1 }}</div>
+                  <div style="font-size:11px;color:var(--clr-text-dim);">{{ p.1|lower|cut:" " }}@school.edu</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ p.3 }}</td>
+            <td>{{ p.4 }}</td>
+            <td style="font-size:12px;color:var(--clr-text-muted);">{{ p.5 }}</td>
+            <td class="cell-mono">{{ p.6 }}</td>
+            <td><span class="badge {% if p.7 == 'Active' %}badge-emerald{% elif p.7 == 'On Leave' %}badge-orange{% else %}badge-red{% endif %}">{{ p.7 }}</span></td>
+            <td style="text-align:right;">
+              <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+                <button class="btn btn-sm btn-ghost"><i data-lucide="eye" style="width:13px;height:13px;"></i></button>
+                <button class="btn btn-sm btn-ghost"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+                <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"
+                  onclick="SMS.Confirm.show('Remove {{ p.2 }} {{ p.1 }} from the system?',null,{title:'Remove Staff',confirmText:'Remove',danger:true})">
+                  <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+          {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Pagination -->
+    <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--sp-3);">
+      <span style="font-size:12px;color:var(--clr-text-dim);">
+        Showing <strong style="color:var(--clr-text);">1–9</strong> of <strong style="color:var(--clr-text);">34</strong> staff members
+      </span>
+      <div class="pagination" style="padding:0;">
+        <button class="page-btn" disabled><i data-lucide="chevron-left" style="width:14px;height:14px;"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">4</button>
+        <button class="page-btn"><i data-lucide="chevron-right" style="width:14px;height:14px;"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Card View -->
+<div id="tab-cards" class="tab-panel" style="display:none;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--sp-5);">
+    {% for row in "AR,Ahmed Raza,Mr.,Mathematics Teacher,Sciences,teal|SM,Sana Malik,Ms.,English Teacher,Languages,orange|BC,Bilal Chaudhry,Mr.,Physics Teacher,Sciences,blue|HF,Hira Fatima,Ms.,Chemistry Teacher,Sciences,emerald|TQ,Tariq Qureshi,Mr.,Pak Studies Teacher,Social Studies,teal|QA,Qasim Ansari,Mr.,Islamiat Teacher,Social Studies,orange|NA,Nadia Arif,Ms.,Clerk,Administration,blue|SA,Saad Ahmed,Mr.,Clerk,Administration,emerald"|split:"|" %}
+    {% with p=row|split:"," %}
+    <div class="card" style="padding:var(--sp-6);text-align:center;transition:box-shadow var(--t-mid),border-color var(--t-mid);" onmouseover="this.style.borderColor='var(--clr-border-light)';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.borderColor='var(--clr-border)';this.style.boxShadow='none'">
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--clr-{{ p.5 }}),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--clr-text-inv);margin:0 auto var(--sp-4);">{{ p.0 }}</div>
+      <div style="font-weight:700;font-size:14px;color:var(--clr-text);">{{ p.2 }} {{ p.1 }}</div>
+      <div style="font-size:12px;color:var(--clr-text-dim);margin:4px 0 var(--sp-3);">{{ p.3 }}</div>
+      <span class="badge badge-muted no-dot" style="font-size:11px;">{{ p.4 }}</span>
+      <div style="margin-top:var(--sp-4);display:flex;gap:var(--sp-2);justify-content:center;">
+        <button class="btn btn-sm btn-ghost" style="flex:1;justify-content:center;">View</button>
+        <button class="btn btn-sm btn-ghost" style="flex:1;justify-content:center;">Edit</button>
+      </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Add Staff Modal -->
+<div class="modal-overlay" id="add-staff-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <span class="modal-title">Add New Staff Member</span>
+      <button class="modal-close" data-modal-close="add-staff-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name <span style="color:var(--clr-red);">*</span></label>
+          <input type="text" class="form-control" placeholder="First name" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name <span style="color:var(--clr-red);">*</span></label>
+          <input type="text" class="form-control" placeholder="Last name" required />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Role <span style="color:var(--clr-red);">*</span></label>
+          <select class="form-control" required>
+            <option value="">Select role</option>
+            <option>Teacher</option>
+            <option>Clerk</option>
+            <option>Admin</option>
+            <option>Support</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select class="form-control">
+            <option value="">Select department</option>
+            <option>Mathematics</option>
+            <option>Sciences</option>
+            <option>Languages</option>
+            <option>Social Studies</option>
+            <option>Administration</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" placeholder="staff@school.edu" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="tel" class="form-control" placeholder="03XX-XXXXXXX" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subjects / Responsibilities</label>
+        <input type="text" class="form-control" placeholder="e.g. Mathematics, Physics" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Joining Date</label>
+          <input type="date" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Username (login)</label>
+          <input type="text" class="form-control" placeholder="Will be auto-generated" readonly style="background:var(--clr-surface-3);cursor:not-allowed;" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="add-staff-modal">Cancel</button>
+      <button class="btn btn-primary" onclick="SMS.Toast.show('Staff member added. Temporary password sent.','success');SMS.Modal.close('add-staff-modal')">
+        <i data-lucide="user-plus" style="width:14px;height:14px;"></i> Add Staff Member
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+document.getElementById('staff-search')?.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#staff-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+function clearStaffFilters() {
+  document.getElementById('staff-search').value = '';
+  document.getElementById('filter-role').value = '';
+  document.getElementById('filter-dept').value = '';
+  document.querySelectorAll('#staff-table tbody tr').forEach(r => r.style.display = '');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Guardian Information{% endblock %}
+{% block topbar_title %}Edit Guardian{% endblock %}
+
+{% block sidebar_nav %}
+{% include "components/sidebar_student.html" %}
+{% endblock %}
+
+{% block breadcrumbs %}
+
+<nav class="breadcrumb">
+  <a href="{% url 'student_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <a href="{% url 'guardian_view' %}">Guardian</a>
+  <span class="sep">/</span>
+  <span class="current">Edit</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Edit Guardian Information</h1>
+    <p class="page-subtitle">
+      Update guardian contact and relationship details.
+    </p>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:var(--sp-6);align-items:start;">
+
+  <!-- FORM -->
+
+  <form
+    method="post"
+    action="{% url 'guardian_edit' guardian.pk %}"
+    data-validate
+  >
+    {% csrf_token %}
+
+
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <div class="card-title">Guardian Details</div>
+      <div class="card-subtitle">
+        Parent or legal guardian information
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body">
+
+    <div class="form-grid-2">
+
+      <div class="form-group">
+        <label class="form-label" for="g_name">
+          Full Name
+          <span style="color:var(--clr-red);">*</span>
+        </label>
+
+        <input
+          type="text"
+          id="g_name"
+          name="fullName"
+          class="form-control"
+          value="{{ guardian.fullName|default:'' }}"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="g_relation">
+          Relationship
+          <span style="color:var(--clr-red);">*</span>
+        </label>
+
+        <select
+          id="g_relation"
+          name="relationship"
+          class="form-control"
+          required
+        >
+          <option value="">Select</option>
+
+          <option value="Father"
+            {% if guardian.relationship == 'Father' %}selected{% endif %}>
+            Father
+          </option>
+
+          <option value="Mother"
+            {% if guardian.relationship == 'Mother' %}selected{% endif %}>
+            Mother
+          </option>
+
+          <option value="Brother"
+            {% if guardian.relationship == 'Brother' %}selected{% endif %}>
+            Brother
+          </option>
+
+          <option value="Sister"
+            {% if guardian.relationship == 'Sister' %}selected{% endif %}>
+            Sister
+          </option>
+
+          <option value="Uncle"
+            {% if guardian.relationship == 'Uncle' %}selected{% endif %}>
+            Uncle
+          </option>
+
+          <option value="Aunt"
+            {% if guardian.relationship == 'Aunt' %}selected{% endif %}>
+            Aunt
+          </option>
+
+          <option value="Legal Guardian"
+            {% if guardian.relationship == 'Legal Guardian' %}selected{% endif %}>
+            Legal Guardian
+          </option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="form-grid-2">
+
+      <div class="form-group">
+        <label class="form-label" for="g_phone">
+          Phone Number
+          <span style="color:var(--clr-red);">*</span>
+        </label>
+
+        <input
+          type="tel"
+          id="g_phone"
+          name="phoneNumber"
+          class="form-control"
+          value="{{ guardian.phoneNumber|default:'' }}"
+          placeholder="03XX-XXXXXXX"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="g_email">
+          Email Address
+          <span style="color:var(--clr-red);">*</span>
+        </label>
+
+        <input
+          type="email"
+          id="g_email"
+          name="email"
+          class="form-control"
+          value="{{ guardian.email|default:'' }}"
+          required
+        />
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);margin-top:var(--sp-6);flex-wrap:wrap;">
+
+  <a href="{% url 'guardian_view' %}" class="btn btn-ghost">
+    <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+    Cancel
+  </a>
+
+  <button type="submit" class="btn btn-primary">
+    <i data-lucide="save" style="width:15px;height:15px;"></i>
+    Save Changes
+  </button>
+
+</div>
+
+
+  </form>
+
+  <!-- SIDE PANEL -->
+
+  <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+
+
+<div class="card">
+
+  <div class="card-header">
+    <div class="card-title">Current Information</div>
+  </div>
+
+  <div class="card-body" style="padding:var(--sp-4);">
+
+    <div
+      style="
+        display:flex;
+        align-items:center;
+        gap:var(--sp-4);
+        padding:var(--sp-4);
+        background:var(--clr-surface-2);
+        border-radius:var(--r-lg);
+      "
+    >
+
+      <div
+        style="
+          width:52px;
+          height:52px;
+          border-radius:50%;
+          background:linear-gradient(135deg,var(--clr-primary),var(--clr-teal));
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          color:white;
+          font-size:18px;
+          font-weight:700;
+          flex-shrink:0;
+        "
+      >
+        {{ guardian.fullName|first|upper }}
+      </div>
+
+      <div>
+
+        <div
+          style="
+            font-size:14px;
+            font-weight:600;
+            color:var(--clr-text);
+          "
+        >
+          {{ guardian.fullName|default:"No Name" }}
+        </div>
+
+        <div
+          style="
+            font-size:12px;
+            color:var(--clr-text-dim);
+          "
+        >
+          {{ guardian.relationship|default:"Guardian" }}
+        </div>
+
+        <div
+          style="
+            margin-top:4px;
+            font-size:12px;
+            color:var(--clr-text-muted);
+            font-family:var(--font-mono);
+          "
+        >
+          {{ guardian.phoneNumber|default:"—" }}
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+lucide.createIcons();
+</script>
+
+{% endblock %}

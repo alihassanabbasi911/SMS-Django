@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — EduManage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="{% static 'css/sms.css' %}" />
+</head>
+<body>
+
+<div class="auth-page">
+  <!-- Background orbs -->
+  <div class="auth-bg-orb auth-bg-orb-1"></div>
+  <div class="auth-bg-orb auth-bg-orb-2"></div>
+
+  <!-- Grid texture overlay -->
+  <div style="position:absolute;inset:0;background-image:radial-gradient(var(--clr-border) 1px,transparent 1px);background-size:28px 28px;opacity:.35;pointer-events:none;"></div>
+
+  <div class="auth-card fade-in-up">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="auth-logo-icon">E</div>
+      <span class="auth-logo-text">EduManage</span>
+    </div>
+
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your school portal account</p>
+
+    <!-- Alerts -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" style="margin-bottom:var(--sp-5);">
+          <i data-lucide="{% if message.tags == 'error' %}x-circle{% else %}info{% endif %}" class="alert-icon"></i>
+          <div class="alert-body">{{ message }}</div>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Form -->
+    <form method="post" action="{% url 'login' %}" data-validate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label" for="id_username">Username / Roll Number</label>
+        <div class="input-group">
+          <i data-lucide="user" class="input-icon"></i>
+          <input
+            type="text"
+            id="id_username"
+            name="username"
+            class="form-control"
+            placeholder="Enter your username"
+            autocomplete="username"
+            required
+            autofocus
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="id_password">
+          Password
+          <a href="{% url 'password_reset' %}" style="float:right;font-weight:400;text-transform:none;letter-spacing:0;font-size:12px;color:var(--clr-teal);">Forgot password?</a>
+        </label>
+        <div class="input-group">
+          <i data-lucide="lock" class="input-icon"></i>
+          <input
+            type="password"
+            id="id_password"
+            name="password"
+            class="form-control"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="input-suffix" data-pw-toggle="id_password" tabindex="-1">
+            <i data-lucide="eye" class="eye-open" style="width:16px;height:16px;"></i>
+            <i data-lucide="eye-off" class="eye-close" style="width:16px;height:16px;display:none;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember me -->
+      <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-6);">
+        <input type="checkbox" id="remember" name="remember" style="width:16px;height:16px;accent-color:var(--clr-teal);cursor:pointer;" />
+        <label for="remember" style="font-size:13px;color:var(--clr-text-muted);cursor:pointer;">Keep me signed in</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full btn-lg" style="width:100%;justify-content:center;">
+        <i data-lucide="log-in" style="width:17px;height:17px;"></i>
+        Sign In
+      </button>
+    </form>
+
+    <!-- Footer note -->
+    <p style="margin-top:var(--sp-8);text-align:center;font-size:12px;color:var(--clr-text-dim);">
+      Having trouble? Contact your system administrator.
+    </p>
+
+    <!-- Role info chips -->
+    <div style="margin-top:var(--sp-5);display:flex;gap:var(--sp-2);justify-content:center;flex-wrap:wrap;">
+      <span class="badge badge-teal no-dot">Admin</span>
+      <span class="badge badge-orange no-dot">Teacher</span>
+      <span class="badge badge-blue no-dot">Clerk</span>
+      <span class="badge badge-muted no-dot">Student</span>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/sms.js' %}"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

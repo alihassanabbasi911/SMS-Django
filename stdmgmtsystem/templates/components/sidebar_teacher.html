@@ -1,0 +1,33 @@
+{% comment %}components/sidebar_teacher.html{% endcomment %}
+<div class="nav-section">
+  <div class="nav-section-label">Overview</div>
+  <a href="{% url 'teacher_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}">
+    <i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard
+  </a>
+</div>
+
+<div class="nav-section">
+  <div class="nav-section-label">Academic</div>
+  <a href="{% url 'timetable_list' %}" class="nav-item {% if 'timetable' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="calendar" class="nav-icon"></i> Timetable
+  </a>
+  <a href="{% url 'result_upload' %}" class="nav-item {% if 'result' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="upload-cloud" class="nav-icon"></i> Upload Results
+  </a>
+  
+</div>
+
+<div class="nav-section">
+  <div class="nav-section-label">Communication</div>
+  <a href="{% url 'announcement_list' %}" class="nav-item {% if 'announcement' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="megaphone" class="nav-icon"></i> Announcements
+  </a>
+</div>
+
+
+<div class="nav-section">
+  <div class="nav-section-label">Account</div>
+  <a href="{% url 'profile_view' %}" class="nav-item {% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
+    <i data-lucide="user-circle" class="nav-icon"></i> Profile
+  </a>
+</div>

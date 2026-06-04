@@ -1,0 +1,302 @@
+/* ============================================================
+   SMS — EduManage
+   Print Stylesheet
+   Include via: <link rel="stylesheet" href="{% static 'css/print.css' %}" media="print" />
+   ============================================================ */
+
+@media print {
+
+  /* ── Reset screen-only chrome ── */
+  .sidebar,
+  .topbar,
+  .sidebar-overlay,
+  .page-actions,
+  .breadcrumb,
+  .filter-bar,
+  .tabs,
+  .btn,
+  .modal-overlay,
+  .dropdown-menu,
+  footer,
+  #toast-container,
+  [data-modal-open],
+  [data-modal-close],
+  [onclick],
+  .alert-close {
+    display: none !important;
+  }
+
+  /* ── Layout: full width, no margin ── */
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-family: 'DM Sans', Arial, sans-serif;
+    font-size: 11pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  .app-shell { display: block !important; }
+
+  .main-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+
+  .page-content {
+    padding: 12mm 14mm !important;
+    max-width: 100% !important;
+  }
+
+  /* ── Colour overrides ── */
+  :root {
+    --clr-bg:       #fff;
+    --clr-surface:  #fff;
+    --clr-surface-2: #f8f8f8;
+    --clr-border:   #ccc;
+    --clr-text:     #111;
+    --clr-text-muted: #444;
+    --clr-text-dim: #666;
+  }
+
+  /* ── Cards ── */
+  .card {
+    border: 1px solid #ccc !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 8mm;
+  }
+  .card-header { background: #f4f4f4 !important; }
+
+  /* ── Tables ── */
+  .sms-table,
+  .sms-table thead,
+  .sms-table tbody,
+  .sms-table th,
+  .sms-table td {
+    border: 1px solid #ccc !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+  .sms-table thead { background: #eee !important; }
+  .sms-table th { font-size: 8pt !important; }
+  .sms-table td { font-size: 9pt !important; }
+  .table-wrapper { border: none !important; }
+
+  /* ── Badges ── */
+  .badge {
+    border: 1px solid #999 !important;
+    background: #f0f0f0 !important;
+    color: #111 !important;
+    font-size: 8pt !important;
+    padding: 1px 5px !important;
+  }
+
+  /* ── Progress bars ── */
+  .progress-bar {
+    border: 1px solid #ccc;
+    background: #eee !important;
+  }
+  .progress-fill {
+    background: #555 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* ── Stats grid ── */
+  .stat-card::before { display: none; }
+  .stats-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 6mm !important; }
+  .stat-value { font-size: 20pt !important; color: #111 !important; }
+
+  /* ── Page breaks ── */
+  .page-break-before { page-break-before: always; }
+  .page-break-after  { page-break-after: always; }
+  .no-break          { page-break-inside: avoid; break-inside: avoid; }
+
+  /* ── Links ── */
+  a { color: #111 !important; text-decoration: none !important; }
+
+  /* ═══════════════════════════════════════════
+     RESULT CARD SPECIFIC PRINT STYLES
+  ═══════════════════════════════════════════ */
+
+  /* School letterhead area */
+  .print-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8mm;
+    border-bottom: 2px solid #111;
+    margin-bottom: 6mm;
+  }
+
+  .print-header-logo {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #111;
+  }
+
+  .print-header-info {
+    text-align: right;
+    font-size: 9pt;
+    color: #444;
+  }
+
+  /* Result card: student info block */
+  .result-card-student-info {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    padding: 5mm;
+    border: 1px solid #ccc;
+    margin-bottom: 6mm;
+    background: #f9f9f9 !important;
+  }
+
+  .result-card-student-info div {
+    font-size: 10pt;
+    color: #111;
+  }
+
+  /* Result summary box */
+  .result-summary-box {
+    display: flex !important;
+    justify-content: space-between;
+    padding: 4mm 6mm;
+    border: 2px solid #111;
+    margin-bottom: 6mm;
+    background: #f0f0f0 !important;
+  }
+
+  .result-summary-box .summary-item {
+    text-align: center;
+  }
+
+  .result-summary-box .summary-value {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .result-summary-box .summary-label {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #555;
+  }
+
+  /* Result table in print */
+  .print-result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin-bottom: 6mm;
+  }
+
+  .print-result-table th {
+    background: #eee !important;
+    border: 1px solid #ccc;
+    padding: 3mm 4mm;
+    text-align: left;
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #444;
+  }
+
+  .print-result-table td {
+    border: 1px solid #ccc;
+    padding: 3mm 4mm;
+    color: #111;
+  }
+
+  .print-result-table tfoot td {
+    background: #f0f0f0 !important;
+    font-weight: 700;
+  }
+
+  /* Grade column colour hints (print-safe grayscale) */
+  .print-grade-a  { font-weight: 700; }
+  .print-grade-f  { font-weight: 700; text-decoration: underline; }
+
+  /* Signature block at bottom of result card */
+  .print-signature-row {
+    display: flex !important;
+    justify-content: space-between;
+    margin-top: 16mm;
+    padding-top: 3mm;
+  }
+
+  .print-signature-item {
+    text-align: center;
+    min-width: 55mm;
+  }
+
+  .print-signature-line {
+    border-top: 1px solid #111;
+    margin-bottom: 2mm;
+  }
+
+  .print-signature-label {
+    font-size: 8pt;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  /* Footer note */
+  .print-footer-note {
+    font-size: 8pt;
+    color: #777;
+    text-align: center;
+    border-top: 1px solid #ccc;
+    padding-top: 4mm;
+    margin-top: 8mm;
+  }
+
+  /* ═══════════════════════════════════════════
+     TIMETABLE SPECIFIC PRINT STYLES
+  ═══════════════════════════════════════════ */
+
+  .timetable-grid {
+    gap: 0 !important;
+    background: #111 !important;
+  }
+
+  .tt-cell {
+    border: 1px solid #ccc !important;
+    background: #fff !important;
+    font-size: 8pt !important;
+    min-height: 14mm !important;
+    padding: 2mm 3mm !important;
+  }
+
+  .tt-header {
+    background: #eee !important;
+    font-size: 7pt !important;
+    font-weight: 700;
+  }
+
+  .tt-time { background: #f4f4f4 !important; font-size: 7pt !important; }
+
+  .tt-class { background: #f0f0f0 !important; border-left: 2px solid #555 !important; }
+  .tt-class-name { color: #111 !important; font-size: 8pt !important; }
+  .tt-class-room { color: #555 !important; font-size: 7pt !important; }
+
+  /* Landscape for timetable pages */
+  @page timetable { size: A4 landscape; margin: 10mm; }
+  .print-landscape { page: timetable; }
+}
+
+/* ── Print helper classes (visible always, used in JS print helpers) ── */
+
+/* Print-only header — hidden on screen, shown on print */
+.print-only {
+  display: none;
+}
+@media print {
+  .print-only { display: block !important; }
+  .screen-only { display: none !important; }
+}

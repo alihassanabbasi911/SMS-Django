@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ class_obj.name|default:"Grade 9-A" }} — Class Detail{% endblock %}
+{% block topbar_title %}Class Detail{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_teacher.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'teacher_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">{{ class_obj.name|default:"Grade 9-A" }}</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">{{ class_obj.name|default:"Grade 9-A" }}</h1>
+    <p class="page-subtitle">
+      {{ class_obj.subject|default:"Mathematics" }}
+      &nbsp;·&nbsp;
+      <span style="color:var(--clr-text-muted);">{{ class_obj.student_count|default:28 }} students</span>
+    </p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'timetable_list' %}" class="btn btn-secondary">
+      <i data-lucide="calendar" style="width:15px;height:15px;"></i> View Schedule
+    </a>
+    <a href="{% url 'result_upload' %}" class="btn btn-primary">
+      <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Upload Results
+    </a>
+  </div>
+</div>
+
+<!-- Stats row -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="users" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ class_obj.student_count|default:28 }}">28</div><div class="stat-label">Students</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="clipboard-list" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ exams_count|default:3 }}">3</div><div class="stat-label">Exams This Term</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="bar-chart-2" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value">76<span style="font-size:15px;font-weight:400;">%</span></div><div class="stat-label">Class Average</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon emerald"><i data-lucide="check-circle" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value">89<span style="font-size:15px;font-weight:400;">%</span></div><div class="stat-label">Pass Rate</div></div>
+  </div>
+</div>
+
+<div class="two-col" style="align-items:start;">
+
+  <!-- Left: Student Roster -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Student Roster</div>
+          <div class="card-subtitle">All enrolled students in {{ class_obj.name|default:"Grade 9-A" }}</div>
+        </div>
+        <div class="input-group" style="width:180px;">
+          <i data-lucide="search" class="input-icon"></i>
+          <input type="text" class="form-control" style="height:34px;" placeholder="Search…" id="roster-search" />
+        </div>
+      </div>
+      <div class="table-wrapper" style="border:none;border-radius:0;">
+        <table class="sms-table" id="roster-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="sortable">Student</th>
+              <th>Roll No.</th>
+              <th>Last Avg</th>
+              <th>Status</th>
+              <th style="text-align:right;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students|default:'' %}
+            <tr>
+              <td style="color:var(--clr-text-dim);font-size:12px;">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                  <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">
+                    {{ student.first_name|first }}{{ student.last_name|first }}
+                  </div>
+                  <span class="cell-primary">{{ student.get_full_name }}</span>
+                </div>
+              </td>
+              <td class="cell-mono">{{ student.roll_number }}</td>
+              <td>
+                <span style="font-family:var(--font-mono);font-size:13px;color:{% if student.avg >= 80 %}var(--clr-emerald){% elif student.avg >= 60 %}var(--clr-teal){% else %}var(--clr-orange){% endif %};">
+                  {{ student.avg }}%
+                </span>
+              </td>
+              <td><span class="badge badge-emerald">Active</span></td>
+              <td style="text-align:right;">
+                <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm btn-ghost">
+                  <i data-lucide="eye" style="width:13px;height:13px;"></i>
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            {% for row in "FA,Fatima Ali,2024-001,82,emerald|UH,Usman Hassan,2024-002,74,teal|ZK,Zara Khan,2024-003,91,emerald|AR,Ali Raza,2024-004,35,red|SN,Sara Noor,2024-005,68,teal|MK,Mohsin Kayani,2024-006,88,emerald|HM,Hira Mahmood,2024-007,77,teal|OF,Omar Farooq,2024-008,55,orange|BA,Bilal Ahmed,2024-009,81,emerald|NK,Nadia Khan,2024-010,70,teal|KS,Kamran Sheikh,2024-011,62,teal|AR2,Ayesha Rauf,2024-012,79,teal|HT,Hamza Tariq,2024-013,84,emerald|SI,Sobia Iftikhar,2024-014,66,teal|MA,Mohsin Arif,2024-015,73,teal"|split:"|" %}
+            {% with p=row|split:"," %}
+            <tr>
+              <td style="color:var(--clr-text-dim);font-size:12px;">{{ forloop.counter }}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                  <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--clr-{{ p.4 }}),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--clr-text-inv);flex-shrink:0;">{{ p.0 }}</div>
+                  <span class="cell-primary">{{ p.1 }}</span>
+                </div>
+              </td>
+              <td class="cell-mono">{{ p.2 }}</td>
+              <td>
+                <span style="font-family:var(--font-mono);font-size:13px;color:var(--clr-{{ p.4 }});">{{ p.3 }}%</span>
+              </td>
+              <td><span class="badge badge-emerald">Active</span></td>
+              <td style="text-align:right;">
+                <a href="#" class="btn btn-sm btn-ghost">
+                  <i data-lucide="eye" style="width:13px;height:13px;"></i>
+                </a>
+              </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer" style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:12px;color:var(--clr-text-dim);">
+          <strong style="color:var(--clr-text);">{{ class_obj.student_count|default:28 }}</strong> students total
+        </span>
+        <a href="{% url 'result_upload' %}" class="btn btn-sm btn-primary">
+          <i data-lucide="upload-cloud" style="width:13px;height:13px;"></i> Upload Results for This Class
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Class Info + Performance + Exams -->
+  <div style="display:flex;flex-direction:column;gap:var(--sp-5);">
+
+    <!-- Class Schedule Today -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Today's Periods</div>
+        <a href="{% url 'timetable_list' %}" class="btn btn-sm btn-ghost">Full schedule</a>
+      </div>
+      <div style="padding:var(--sp-3) 0;">
+        {% for row in "08:00 – 09:00,Mathematics,Room 201,teal|13:00 – 14:00,Mathematics,Room 201,orange"|split:"|" %}
+        {% with p=row|split:"," %}
+        <div style="display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-5);border-bottom:1px solid var(--clr-border);">
+          <span style="font-family:var(--font-mono);font-size:12px;color:var(--clr-text-dim);min-width:110px;white-space:nowrap;">{{ p.0 }}</span>
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:13px;color:var(--clr-{{ p.3 }});">{{ p.1 }}</div>
+            <div style="font-size:11px;color:var(--clr-text-dim);">{{ p.2 }}</div>
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Performance Summary -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">Performance Summary</div></div>
+      <div class="card-body">
+        <!-- Grade Distribution Bar -->
+        <div style="margin-bottom:var(--sp-5);">
+          <div style="font-size:12px;font-weight:600;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp-3);">Grade Distribution</div>
+          <div style="display:flex;height:20px;border-radius:var(--r-full);overflow:hidden;gap:2px;">
+            <div style="flex:4;background:var(--clr-emerald);border-radius:var(--r-full) 0 0 var(--r-full);" title="A+ / A: 4 students"></div>
+            <div style="flex:8;background:var(--clr-teal);" title="B: 8 students"></div>
+            <div style="flex:9;background:var(--clr-blue);" title="C: 9 students"></div>
+            <div style="flex:4;background:var(--clr-orange);" title="D: 4 students"></div>
+            <div style="flex:3;background:var(--clr-red);border-radius:0 var(--r-full) var(--r-full) 0;" title="F: 3 students"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:var(--sp-2);">
+            {% for row in "A+/A,4,emerald|B,8,teal|C,9,blue|D,4,orange|F,3,red"|split:"|" %}
+            {% with p=row|split:"," %}
+            <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--clr-text-dim);">
+              <span style="width:8px;height:8px;border-radius:2px;background:var(--clr-{{ p.2 }});display:inline-block;"></span>
+              {{ p.0 }}: {{ p.1 }}
+            </div>
+            {% endwith %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Top 3 Students -->
+        <div style="font-size:12px;font-weight:600;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp-3);">Top Performers</div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2);">
+          {% for row in "🥇,Zara Khan,91%,emerald|🥈,Mohsin Kayani,88%,emerald|🥉,Fatima Ali,82%,emerald"|split:"|" %}
+          {% with p=row|split:"," %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-2) var(--sp-3);background:var(--clr-surface-2);border-radius:var(--r-md);">
+            <div style="display:flex;align-items:center;gap:var(--sp-3);">
+              <span>{{ p.0 }}</span>
+              <span style="font-size:13px;font-weight:600;color:var(--clr-text);">{{ p.1 }}</span>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--clr-{{ p.3 }});font-weight:600;">{{ p.2 }}</span>
+          </div>
+          {% endwith %}
+          {% endfor %}
+        </div>
+
+        <!-- Needs attention -->
+        <div style="font-size:12px;font-weight:600;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;margin-top:var(--sp-5);margin-bottom:var(--sp-3);">Needs Attention</div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2);">
+          {% for row in "Ali Raza,35%,red|Omar Farooq,55%,orange|Sobia Iftikhar,66%,orange"|split:"|" %}
+          {% with p=row|split:"," %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-2) var(--sp-3);background:var(--clr-{{ p.2 }}-muted);border-radius:var(--r-md);border:1px solid rgba(0,0,0,.1);">
+            <span style="font-size:13px;font-weight:500;color:var(--clr-text);">{{ p.0 }}</span>
+            <span style="font-family:var(--font-mono);font-size:13px;color:var(--clr-{{ p.2 }});font-weight:600;">{{ p.1 }}</span>
+          </div>
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam History for this class -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Exam History</div>
+        <a href="{% url 'exam_list' %}" class="btn btn-sm btn-secondary">All Exams</a>
+      </div>
+      <div style="padding:var(--sp-2) 0;">
+        {% for row in "Mid-Term 2024,Mathematics,Pending Upload,14 Oct 2024,orange|Unit Test 1,Mathematics,Approved,05 Oct 2024,emerald|Monthly — Sep,Mathematics,Approved,28 Sep 2024,emerald"|split:"|" %}
+        {% with p=row|split:"," %}
+        <div style="display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-5);border-bottom:1px solid var(--clr-border);">
+          <div style="flex:1;">
+            <div style="font-size:13.5px;font-weight:600;color:var(--clr-text);">{{ p.0 }}</div>
+            <div style="font-size:12px;color:var(--clr-text-dim);">{{ p.1 }} · {{ p.3 }}</div>
+          </div>
+          <span class="badge badge-{{ p.4 }}">{{ p.2 }}</span>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+document.getElementById('roster-search')?.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#roster-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

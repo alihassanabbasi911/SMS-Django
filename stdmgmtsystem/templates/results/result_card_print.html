@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Result Card — {{ student.get_full_name|default:"Student" }}{% endblock %}
+{% block topbar_title %}Print Result Card{% endblock %}
+{% block sidebar_nav %}
+  {% if request.user.profile.role == 'admin' %}{% include "components/sidebar_admin.html" %}
+  {% else %}{% include "components/sidebar_student.html" %}{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/print.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb screen-only">
+  <a href="#">Dashboard</a>
+  <span class="sep">/</span>
+  <a href="{% url 'result_view_student' %}">Results</a>
+  <span class="sep">/</span>
+  <span class="current">Result Card</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<!-- Screen actions (hidden on print) -->
+<div class="screen-only" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-6);flex-wrap:wrap;gap:var(--sp-4);">
+  <div>
+    <h2 style="font-size:20px;font-weight:700;color:var(--clr-text);">Result Card Preview</h2>
+    <p style="font-size:13px;color:var(--clr-text-muted);">Review the card below then click Print.</p>
+  </div>
+  <div style="display:flex;gap:var(--sp-3);">
+    <a href="{% url 'result_view_student' %}" class="btn btn-secondary">
+      <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back
+    </a>
+    <button class="btn btn-primary" onclick="window.print()">
+      <i data-lucide="printer" style="width:15px;height:15px;"></i> Print Result Card
+    </button>
+  </div>
+</div>
+
+<!-- ═══ PRINTABLE CARD ═══ -->
+<div style="max-width:740px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--r-lg);padding:var(--sp-8);margin:0 auto;" id="result-card">
+
+  <!-- Print Header (letterhead) -->
+  <div class="print-header" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:var(--sp-5);border-bottom:2px solid var(--clr-border);margin-bottom:var(--sp-6);">
+    <div style="display:flex;align-items:center;gap:var(--sp-4);">
+      <div style="width:52px;height:52px;border-radius:var(--r-lg);background:linear-gradient(135deg,var(--clr-teal),var(--clr-emerald));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--clr-text-inv);">E</div>
+      <div>
+        <div style="font-size:20px;font-weight:800;color:var(--clr-text);letter-spacing:-.03em;">EduManage School</div>
+        <div style="font-size:12px;color:var(--clr-text-dim);">123 School Road, Lahore, Punjab · 042-XXXXXXXX</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:16px;font-weight:700;color:var(--clr-text);">RESULT CARD</div>
+      <div style="font-size:12px;color:var(--clr-text-dim);">Academic Year 2024–25</div>
+      <div style="font-size:12px;color:var(--clr-text-dim);">Mid-Term Examination</div>
+    </div>
+  </div>
+
+  <!-- Student Info Block -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5);padding:var(--sp-5);background:var(--clr-surface-2);border:1px solid var(--clr-border);border-radius:var(--r-md);margin-bottom:var(--sp-6);">
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Student Name</span>
+        <span style="font-size:13px;font-weight:600;color:var(--clr-text);">{{ student.get_full_name|default:"Fatima Ali" }}</span>
+      </div>
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Roll No.</span>
+        <span style="font-size:13px;font-family:var(--font-mono);color:var(--clr-text);">{{ student.roll_number|default:"2024-042" }}</span>
+      </div>
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Class</span>
+        <span style="font-size:13px;color:var(--clr-text);">{{ student.class_name|default:"Grade 9-A" }}</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3);">
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Father's Name</span>
+        <span style="font-size:13px;color:var(--clr-text);">{{ student.guardian.name|default:"Khalid Ali" }}</span>
+      </div>
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Exam</span>
+        <span style="font-size:13px;color:var(--clr-text);">Mid-Term 2024</span>
+      </div>
+      <div style="display:flex;gap:var(--sp-4);">
+        <span style="font-size:12px;font-weight:600;color:var(--clr-text-dim);min-width:100px;text-transform:uppercase;letter-spacing:.05em;">Issue Date</span>
+        <span style="font-size:13px;font-family:var(--font-mono);color:var(--clr-text);">{% now "d M Y" %}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Row -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4);margin-bottom:var(--sp-6);">
+    {% for row in "423 / 600,Total Marks|76%,Percentage|B+,Grade|8 / 28,Class Rank"|split:"|" %}
+    {% with p=row|split:"," %}
+    <div style="text-align:center;padding:var(--sp-4);background:{% if forloop.counter == 1 %}var(--clr-teal-muted){% elif forloop.counter == 2 %}var(--clr-surface-2){% elif forloop.counter == 3 %}var(--clr-orange-muted){% else %}var(--clr-surface-2){% endif %};border:1px solid var(--clr-border);border-radius:var(--r-md);">
+      <div style="font-size:22px;font-weight:800;color:var(--clr-text);letter-spacing:-.03em;">{{ p.0 }}</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--clr-text-dim);font-weight:600;">{{ p.1 }}</div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <!-- Marks Table -->
+  <table class="print-result-table" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:var(--sp-6);">
+    <thead>
+      <tr style="background:var(--clr-surface-2);">
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">#</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Subject</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Total Marks</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Marks Obtained</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Percentage</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Grade</th>
+        <th style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-dim);">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for result in results|default:'' %}
+      <tr>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);color:var(--clr-text-dim);">{{ forloop.counter }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);font-weight:600;color:var(--clr-text);">{{ result.subject }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;">{{ result.total }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-weight:600;">{{ result.obtained }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-family:var(--font-mono);">{{ result.percentage }}%</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-{% if result.grade == 'A+' or result.grade == 'A' %}emerald{% elif result.grade == 'F' %}red{% else %}teal{% endif %}">{{ result.grade }}</span></td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-{% if result.passed %}emerald{% else %}red{% endif %}">{% if result.passed %}Pass{% else %}Fail{% endif %}</span></td>
+      </tr>
+      {% empty %}
+      {% for row in "1,Mathematics,100,82,82,A,Pass|2,Physics,100,74,74,B,Pass|3,English,100,88,88,A,Pass|4,Chemistry,100,65,65,C,Pass|5,Urdu,100,79,79,B,Pass|6,Pakistan Studies,100,35,35,F,Fail"|split:"|" %}
+      {% with p=row|split:"," %}
+      <tr style="{% if p.6 == 'Fail' %}background:rgba(248,113,113,.05);{% endif %}">
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);color:var(--clr-text-dim);">{{ p.0 }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);font-weight:600;color:var(--clr-text);">{{ p.1 }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;color:var(--clr-text-muted);">{{ p.2 }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-weight:700;color:var(--clr-text);">{{ p.3 }}</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;font-family:var(--font-mono);">{{ p.4 }}%</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-{% if p.5 == 'A+' or p.5 == 'A' %}emerald{% elif p.5 == 'F' %}red{% elif p.5 == 'B' %}teal{% else %}teal{% endif %}">{{ p.5 }}</span></td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-{% if p.6 == 'Pass' %}emerald{% else %}red{% endif %}">{{ p.6 }}</span></td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr style="background:var(--clr-surface-2);font-weight:700;">
+        <td colspan="2" style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);color:var(--clr-text);">TOTAL</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;color:var(--clr-text);">600</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;color:var(--clr-teal);font-size:15px;">423</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;color:var(--clr-teal);font-family:var(--font-mono);">76%</td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-teal" style="font-size:13px;padding:4px 10px;">B+</span></td>
+        <td style="border:1px solid var(--clr-border);padding:var(--sp-3) var(--sp-4);text-align:center;"><span class="badge badge-emerald">Promoted</span></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- Grade scale reference -->
+  <div style="display:flex;gap:var(--sp-3);flex-wrap:wrap;margin-bottom:var(--sp-6);padding:var(--sp-4);background:var(--clr-surface-2);border-radius:var(--r-md);border:1px solid var(--clr-border);">
+    <span style="font-size:11px;font-weight:600;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;align-self:center;">Grade Scale:</span>
+    {% for row in "A+ ≥ 90,emerald|A ≥ 80,emerald|B ≥ 70,teal|C ≥ 60,teal|D ≥ 50,orange|F < 50,red"|split:"|" %}
+    {% with p=row|split:"," %}
+    <span class="badge badge-{{ p.1 }} no-dot" style="font-size:11px;">{{ p.0 }}</span>
+    {% endwith %}
+    {% endfor %}
+  </div>
+
+  <!-- Signature row -->
+  <div style="display:flex;justify-content:space-between;margin-top:var(--sp-10);gap:var(--sp-6);">
+    {% for label in "Class Teacher,Principal / Head of School,Parent / Guardian Signature"|split:"," %}
+    <div style="flex:1;text-align:center;">
+      <div style="border-top:1px solid var(--clr-border);margin-bottom:var(--sp-3);"></div>
+      <div style="font-size:11px;color:var(--clr-text-dim);text-transform:uppercase;letter-spacing:.06em;">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Footer note -->
+  <div style="margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--clr-border);text-align:center;font-size:11px;color:var(--clr-text-dim);">
+    This result card is computer-generated and is valid without a signature unless stated otherwise. &nbsp;|&nbsp;
+    EduManage School Management System &nbsp;|&nbsp; Printed: {% now "d M Y, H:i" %}
+  </div>
+
+</div>
+
+{% endblock %}
+{% block extra_js %}<script>lucide.createIcons();</script>{% endblock %}

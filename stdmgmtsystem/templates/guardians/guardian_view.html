@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Guardian Information{% endblock %}
+{% block topbar_title %}Guardian Information{% endblock %}
+
+{% block sidebar_nav %}
+{% include "components/sidebar_student.html" %}
+{% endblock %}
+
+{% block breadcrumbs %}
+
+<nav class="breadcrumb">
+  <a href="{% url 'student_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Guardian Information</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<style>
+.guardian-wrapper{
+    max-width:800px;
+    margin:auto;
+}
+
+.guardian-card{
+    background:var(--clr-surface);
+    border:1px solid var(--clr-border);
+    border-radius:var(--radius-xl);
+    overflow:hidden;
+    box-shadow:var(--shadow-md);
+}
+
+.guardian-header{
+    display:flex;
+    align-items:center;
+    gap:var(--sp-5);
+    padding:var(--sp-6);
+    background:linear-gradient(
+        135deg,
+        var(--clr-primary-soft),
+        var(--clr-surface-alt)
+    );
+    border-bottom:1px solid var(--clr-border);
+}
+
+.guardian-avatar{
+    width:76px;
+    height:76px;
+    border-radius:50%;
+    background:linear-gradient(
+        135deg,
+        var(--clr-primary),
+        var(--clr-teal)
+    );
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:26px;
+    font-weight:700;
+    flex-shrink:0;
+}
+
+.guardian-name{
+    font-size:22px;
+    font-weight:700;
+    color:var(--clr-text);
+}
+
+.guardian-relation{
+    margin-top:4px;
+    font-size:13px;
+    color:var(--clr-text-dim);
+}
+
+.guardian-body{
+    padding:var(--sp-6);
+}
+
+.guardian-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:var(--sp-5);
+}
+
+.guardian-item{
+    padding:var(--sp-4);
+    border:1px solid var(--clr-border);
+    border-radius:var(--radius-lg);
+    background:var(--clr-surface-alt);
+}
+
+.guardian-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    font-weight:600;
+    color:var(--clr-text-dim);
+    margin-bottom:6px;
+}
+
+.guardian-value{
+    font-size:14px;
+    color:var(--clr-text);
+    word-break:break-word;
+}
+
+.empty-state{
+    text-align:center;
+    padding:var(--sp-8);
+    border:1px dashed var(--clr-border);
+    border-radius:var(--radius-xl);
+    background:var(--clr-surface-alt);
+}
+
+.empty-state i{
+    width:42px;
+    height:42px;
+    color:var(--clr-text-dim);
+    margin-bottom:var(--sp-3);
+}
+
+@media(max-width:768px){
+    .guardian-grid{
+        grid-template-columns:1fr;
+    }
+
+    .guardian-header{
+        flex-direction:column;
+        text-align:center;
+    }
+}
+</style>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Guardian Information</h1>
+    <p class="page-subtitle">
+      View and update guardian contact information.
+    </p>
+  </div>
+
+  <div class="page-actions">
+    {% if request.user.student.guardian %}
+    <a href="{% url 'guardian_edit' request.user.student.guardian.pk %}" class="btn btn-primary">
+      <i data-lucide="edit-2" style="width:15px;height:15px;"></i>
+      Edit Guardian
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="guardian-wrapper">
+
+{% if request.user.student.guardian %}
+
+<div class="guardian-card">
+
+  <div class="guardian-header">
+
+<div class="guardian-avatar">
+  {{ request.user.student.guardian.fullName|first|upper }}
+</div>
+
+<div>
+  <div class="guardian-name">
+    {{ request.user.student.guardian.fullName }}
+  </div>
+
+  <div class="guardian-relation">
+    {{ request.user.student.guardian.relationship|default:"Guardian" }}
+  </div>
+</div>
+
+
+  </div>
+
+  <div class="guardian-body">
+
+
+<div class="guardian-grid">
+
+  <div class="guardian-item">
+    <div class="guardian-label">Phone Number</div>
+    <div class="guardian-value">
+      {{ request.user.student.guardian.phoneNumber|default:"—" }}
+    </div>
+  </div>
+
+  <div class="guardian-item">
+    <div class="guardian-label">Relationship</div>
+    <div class="guardian-value">
+      {{ request.user.student.guardian.relationship|default:"—" }}
+    </div>
+  </div>
+
+  <div class="guardian-item" style="grid-column:1/-1;">
+    <div class="guardian-label">Email Address</div>
+    <div class="guardian-value">
+      {{ request.user.student.guardian.email|default:"—" }}
+    </div>
+  </div>
+
+</div>
+
+
+  </div>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+  <i data-lucide="user-x"></i>
+
+  <div style="font-size:16px;font-weight:600;margin-bottom:6px;">
+    Guardian Information Not Available
+  </div>
+
+  <div style="font-size:13px;color:var(--clr-text-dim);">
+    No guardian has been assigned to your profile yet.
+  </div>
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+lucide.createIcons();
+</script>
+
+{% endblock %}

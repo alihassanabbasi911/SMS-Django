@@ -1,0 +1,315 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Profile{% endblock %}
+{% block topbar_title %}Edit Profile{% endblock %}
+
+{% block sidebar_nav %}
+  {% if request.user.is_superuser %}
+    {% include "components/sidebar_admin.html" %}
+  {% elif request.user.is_staff %}
+    {% include "components/sidebar_teacher.html" %}
+  {% else %}
+    {% include "components/sidebar_student.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'profile_view' %}">Profile</a>
+  <span class="sep">/</span>
+  <span class="current">Edit</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Edit Profile</h1>
+    <p class="page-subtitle">
+      Update your personal information and contact details.
+    </p>
+  </div>
+</div>
+
+<form method="POST"
+      action="{% url 'profile_edit' %}"
+      enctype="multipart/form-data">
+
+  {% csrf_token %}
+
+  <div style="display:grid;
+              grid-template-columns:260px 1fr;
+              gap:var(--sp-6);
+              align-items:start;">
+
+    <!-- Avatar Column -->
+    <div class="card"
+         style="text-align:center;
+                padding:var(--sp-8) var(--sp-6);">
+
+      <div style="position:relative;
+                  width:90px;
+                  margin:0 auto var(--sp-5);">
+
+        <!-- Avatar -->
+        <div style="
+            width:90px;
+            height:90px;
+            border-radius:50%;
+            overflow:hidden;
+            background:linear-gradient(
+              135deg,
+              var(--clr-teal),
+              var(--clr-emerald)
+            );
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            font-size:32px;
+            font-weight:700;">
+
+          {% if profile.profileImage %}
+            <img
+              id="avatar-preview"
+              src="{{ profile.profileImage.url }}"
+              style="
+                width:100%;
+                height:100%;
+                object-fit:cover;">
+          {% else %}
+            <img
+              id="avatar-preview"
+              style="
+                width:100%;
+                height:100%;
+                object-fit:cover;
+                display:none;">
+
+            <span id="avatar-initials">
+              {{ profile.first_name|first|upper|default:"U" }}
+              {{ profile.last_name|first|upper|default:"S" }}
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Camera Button -->
+        <label for="avatar-upload"
+               style="
+               position:absolute;
+               bottom:0;
+               right:0;
+               width:28px;
+               height:28px;
+               border-radius:50%;
+               background:var(--clr-teal);
+               display:flex;
+               align-items:center;
+               justify-content:center;
+               border:2px solid var(--clr-surface);
+               cursor:pointer;">
+
+          <i data-lucide="camera"
+             style="width:12px;height:12px;color:white;"></i>
+        </label>
+
+        <!-- File Input -->
+        <input
+          type="file"
+          id="avatar-upload"
+          name="profileImage"
+          accept="image/*"
+          style="display:none;">
+      </div>
+
+      <div style="
+          font-size:16px;
+          font-weight:700;
+          color:var(--clr-text);
+          margin-bottom:4px;">
+
+        {{ profile.get_full_name|default:"User Name" }}
+      </div>
+
+      <div class="profile-role-badge"
+           style="display:inline-block;">
+        {{ profile.is_staff|yesno:"Staff,Student" }}
+      </div>
+
+      <p style="
+          font-size:12px;
+          color:var(--clr-text-dim);
+          margin-top:var(--sp-5);">
+        JPG or PNG. Max size 2MB.<br>
+        Square image recommended.
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        style="margin-top:var(--sp-3);"
+        onclick="document.getElementById('avatar-upload').click()">
+
+        <i data-lucide="upload"
+           style="width:13px;height:13px;"></i>
+        Change Photo
+      </button>
+    </div>
+
+    <!-- Form Column -->
+    <div>
+
+      <div class="card"
+           style="margin-bottom:var(--sp-5);">
+
+        <div class="card-header">
+          <div class="card-title">
+            Personal Information
+          </div>
+        </div>
+
+        <div class="card-body">
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">
+                First Name
+              </label>
+
+              <input
+                type="text"
+                name="first_name"
+                class="form-control"
+                value="{{ profile.first_name }}"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Last Name
+              </label>
+
+              <input
+                type="text"
+                name="last_name"
+                class="form-control"
+                value="{{ profile.last_name }}"
+                required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">
+                Email Address
+              </label>
+
+              <div class="input-group">
+                <i data-lucide="mail"
+                   class="input-icon"></i>
+
+                <input
+                  type="email"
+                  name="email"
+                  class="form-control"
+                  value="{{ profile.email }}">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                Phone Number
+              </label>
+
+              <div class="input-group">
+                <i data-lucide="phone"
+                   class="input-icon"></i>
+
+                <input
+                  type="tel"
+                  name="phone"
+                  class="form-control"
+                  value="{{ profile.phone|default:'' }}">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+
+            
+
+            
+
+          <div class="form-group">
+            <label class="form-label">
+              Address
+            </label>
+
+            <textarea
+              name="address"
+              rows="2"
+              class="form-control">{{ profile.address|default:'' }}</textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="
+          display:flex;
+          justify-content:space-between;
+          flex-wrap:wrap;
+          padding: 0 var(--sp-4) var(--sp-4);
+          gap:var(--sp-4);">
+
+        <a href="{% url 'profile_view' %}"
+           class="btn btn-ghost">
+          <i data-lucide="x"></i>
+          Cancel
+        </a>
+
+        <button type="submit"
+                class="btn btn-primary">
+          <i data-lucide="save"></i>
+          Save Changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+lucide.createIcons();
+
+const upload =
+    document.getElementById('avatar-upload');
+
+const preview =
+    document.getElementById('avatar-preview');
+
+const initials =
+    document.getElementById('avatar-initials');
+
+upload.addEventListener('change', function(e){
+
+    const file = e.target.files[0];
+
+    if(file){
+        preview.src =
+            URL.createObjectURL(file);
+
+        preview.style.display = 'block';
+
+        if(initials){
+            initials.style.display = 'none';
+        }
+    }
+});
+</script>
+{% endblock %}
+

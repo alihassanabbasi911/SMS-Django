@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Courses{% endblock %}
+{% block topbar_title %}Course Management{% endblock %}
+{% block sidebar_nav %}{% include "components/sidebar_admin.html" %}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumb">
+  <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <span class="sep">/</span>
+  <span class="current">Courses</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">Courses</h1>
+    <p class="page-subtitle">Manage subjects, assign teachers and define class sections.</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-secondary" onclick="SMS.Modal.open('add-class-modal')">
+      <i data-lucide="layout-grid" style="width:15px;height:15px;"></i> Add Class Section
+    </button>
+    <button class="btn btn-primary" onclick="SMS.Modal.open('add-course-modal')">
+      <i data-lucide="plus" style="width:15px;height:15px;"></i> Add Course
+    </button>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid fade-in-up" style="margin-bottom:var(--sp-8);">
+  <div class="stat-card teal">
+    <div class="stat-icon teal"><i data-lucide="book-open" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_courses|default:10 }}">10</div><div class="stat-label">Total Subjects</div></div>
+  </div>
+  <div class="stat-card orange">
+    <div class="stat-icon orange"><i data-lucide="layout-grid" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_classes|default:8 }}">8</div><div class="stat-label">Class Sections</div></div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-icon blue"><i data-lucide="users" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ total_students|default:248 }}">248</div><div class="stat-label">Enrolled Students</div></div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-icon emerald"><i data-lucide="briefcase" style="width:20px;height:20px;"></i></div>
+    <div><div class="stat-value" data-count="{{ assigned_teachers|default:16 }}">16</div><div class="stat-label">Teachers Assigned</div></div>
+  </div>
+</div>
+
+<div class="two-col" style="align-items:start;">
+
+  <!-- Left: Subjects / Courses -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Subjects</div>
+          <div class="card-subtitle">All taught subjects in the curriculum</div>
+        </div>
+        <div class="input-group" style="width:200px;">
+          <i data-lucide="search" class="input-icon"></i>
+          <input type="text" class="form-control" style="height:34px;" placeholder="Search subject…" id="course-search" />
+        </div>
+      </div>
+      <div class="table-wrapper" style="border:none;border-radius:0;">
+        <table class="sms-table" id="courses-table">
+          <thead>
+            <tr>
+              <th class="sortable">Subject</th>
+              <th>Code</th>
+              <th>Grades</th>
+              <th>Teachers</th>
+              <th>Weekly Hours</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for course in courses|default:'' %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                  <div style="width:32px;height:32px;border-radius:var(--r-md);background:var(--clr-teal-muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i data-lucide="book" style="width:15px;height:15px;color:var(--clr-teal);"></i>
+                  </div>
+                  <span class="cell-primary">{{ course.name }}</span>
+                </div>
+              </td>
+              <td class="cell-mono">{{ course.code }}</td>
+              <td>{{ course.grades }}</td>
+              <td>{{ course.teacher_count }}</td>
+              <td class="cell-mono">{{ course.weekly_hours }}h</td>
+              <td style="text-align:right;">
+                <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+                  <button class="btn btn-sm btn-ghost"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+                  <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"
+                    onclick="SMS.Confirm.show('Remove this subject from curriculum?',null,{title:'Remove Subject',confirmText:'Remove',danger:true})">
+                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            {% for row in "Mathematics,MTH,icon-bg-teal,Grade 9–12,3,5h|Physics,PHY,icon-bg-blue,Grade 9–12,2,4h|Chemistry,CHM,icon-bg-emerald,Grade 9–12,2,4h|English,ENG,icon-bg-orange,Grade 9–12,3,5h|Urdu,URD,icon-bg-teal,Grade 9–12,2,4h|Pakistan Studies,PST,icon-bg-blue,Grade 9–10,1,3h|Islamiat,ISL,icon-bg-orange,Grade 9–12,2,3h|Biology,BIO,icon-bg-emerald,Grade 9–12,2,4h|Computer Science,CS,icon-bg-teal,Grade 11–12,1,4h|Arabic,ARB,icon-bg-orange,Grade 9–12,1,3h"|split:"|" %}
+            {% with p=row|split:"," %}
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:var(--sp-3);">
+                  <div style="width:32px;height:32px;border-radius:var(--r-md);background:var(--clr-teal-muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i data-lucide="book" style="width:15px;height:15px;color:var(--clr-teal);"></i>
+                  </div>
+                  <span class="cell-primary">{{ p.0 }}</span>
+                </div>
+              </td>
+              <td class="cell-mono">{{ p.1 }}</td>
+              <td style="font-size:12px;color:var(--clr-text-muted);">{{ p.3 }}</td>
+              <td class="cell-mono">{{ p.4 }}</td>
+              <td class="cell-mono">{{ p.5 }}</td>
+              <td style="text-align:right;">
+                <div style="display:flex;gap:var(--sp-2);justify-content:flex-end;">
+                  <button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('edit-course-modal')"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+                  <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"
+                    onclick="SMS.Confirm.show('Remove {{ p.0 }} from the curriculum?',null,{title:'Remove Subject',confirmText:'Remove',danger:true})">
+                    <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Class Sections -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Class Sections</div>
+          <div class="card-subtitle">Organised grade groups with homeroom teachers</div>
+        </div>
+      </div>
+      <div class="card-body" style="padding:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);">
+        {% for cls in classes|default:'' %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) var(--sp-4);background:var(--clr-surface-2);border-radius:var(--r-md);border-left:3px solid var(--clr-teal);">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--clr-text);">{{ cls.name }}</div>
+            <div style="font-size:12px;color:var(--clr-text-dim);">{{ cls.homeroom_teacher }} · {{ cls.student_count }} students</div>
+          </div>
+          <div style="display:flex;gap:var(--sp-2);">
+            <button class="btn btn-sm btn-ghost"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+            <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>
+          </div>
+        </div>
+        {% empty %}
+        {% for row in "Grade 9-A,Mr. Ahmed Raza,28 students,teal|Grade 9-B,Ms. Sana Malik,26 students,orange|Grade 10-A,Mr. Bilal Chaudhry,27 students,blue|Grade 10-B,Ms. Hira Fatima,25 students,emerald|Grade 11-A,Mr. Tariq Qureshi,24 students,teal|Grade 11-B,Ms. Nadia Arif,22 students,orange|Grade 12-A,Mr. Qasim Ansari,21 students,blue|Grade 12-B,Mr. Ahmed Raza,20 students,emerald"|split:"|" %}
+        {% with p=row|split:"," %}
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) var(--sp-4);background:var(--clr-surface-2);border-radius:var(--r-md);border-left:3px solid var(--clr-{{ p.3 }});">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--clr-text);">{{ p.0 }}</div>
+            <div style="font-size:12px;color:var(--clr-text-dim);">{{ p.1 }} · {{ p.2 }}</div>
+          </div>
+          <div style="display:flex;gap:var(--sp-2);">
+            <button class="btn btn-sm btn-ghost" onclick="SMS.Modal.open('edit-class-modal')"><i data-lucide="edit-2" style="width:13px;height:13px;"></i></button>
+            <button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"
+              onclick="SMS.Confirm.show('Remove {{ p.0 }}?',null,{title:'Remove Class',confirmText:'Remove',danger:true})">
+              <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+            </button>
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+        {% endfor %}
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-secondary btn-sm w-full" style="justify-content:center;" onclick="SMS.Modal.open('add-class-modal')">
+          <i data-lucide="plus" style="width:13px;height:13px;"></i> Add Class Section
+        </button>
+      </div>
+    </div>
+
+    <!-- Subject-Teacher Assignments -->
+    <div class="card" style="margin-top:var(--sp-5);">
+      <div class="card-header">
+        <div class="card-title">Subject–Teacher Assignments</div>
+        <button class="btn btn-sm btn-primary" onclick="SMS.Modal.open('assign-modal')">
+          <i data-lucide="link" style="width:13px;height:13px;"></i> Assign
+        </button>
+      </div>
+      <div class="table-wrapper" style="border:none;border-radius:0;">
+        <table class="sms-table">
+          <thead>
+            <tr><th>Subject</th><th>Class</th><th>Teacher</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="cell-primary">Mathematics</td><td>Grade 9-A</td><td>Mr. Ahmed Raza</td><td><button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="x" style="width:13px;height:13px;"></i></button></td></tr>
+            <tr><td class="cell-primary">Mathematics</td><td>Grade 10-A</td><td>Mr. Ahmed Raza</td><td><button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="x" style="width:13px;height:13px;"></i></button></td></tr>
+            <tr><td class="cell-primary">Physics</td><td>Grade 11-B</td><td>Mr. Bilal Chaudhry</td><td><button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="x" style="width:13px;height:13px;"></i></button></td></tr>
+            <tr><td class="cell-primary">English</td><td>Grade 9-A</td><td>Ms. Sana Malik</td><td><button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="x" style="width:13px;height:13px;"></i></button></td></tr>
+            <tr><td class="cell-primary">Chemistry</td><td>Grade 11-A</td><td>Ms. Hira Fatima</td><td><button class="btn btn-sm btn-ghost" style="color:var(--clr-red);"><i data-lucide="x" style="width:13px;height:13px;"></i></button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Course Modal -->
+<div class="modal-overlay" id="add-course-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Subject</span>
+      <button class="modal-close" data-modal-close="add-course-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Subject Name <span style="color:var(--clr-red);">*</span></label>
+          <input type="text" class="form-control" placeholder="e.g. Mathematics" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject Code <span style="color:var(--clr-red);">*</span></label>
+          <input type="text" class="form-control" placeholder="e.g. MTH" required />
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Applicable Grades</label>
+          <input type="text" class="form-control" placeholder="e.g. Grade 9–12" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Weekly Hours</label>
+          <input type="number" class="form-control" placeholder="e.g. 5" min="1" max="20" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" rows="2" placeholder="Brief subject description…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="add-course-modal">Cancel</button>
+      <button class="btn btn-primary" onclick="SMS.Toast.show('Subject added to curriculum','success');SMS.Modal.close('add-course-modal')">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Subject
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Class Section Modal -->
+<div class="modal-overlay" id="add-class-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Class Section</span>
+      <button class="modal-close" data-modal-close="add-class-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Grade Level <span style="color:var(--clr-red);">*</span></label>
+          <select class="form-control" required>
+            <option value="">Select grade</option>
+            <option>Grade 9</option><option>Grade 10</option>
+            <option>Grade 11</option><option>Grade 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Section Label <span style="color:var(--clr-red);">*</span></label>
+          <input type="text" class="form-control" placeholder="e.g. A, B, C" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Homeroom Teacher</label>
+        <select class="form-control">
+          <option value="">Select teacher</option>
+          <option>Mr. Ahmed Raza</option>
+          <option>Ms. Sana Malik</option>
+          <option>Mr. Bilal Chaudhry</option>
+          <option>Ms. Hira Fatima</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Max Capacity</label>
+        <input type="number" class="form-control" placeholder="e.g. 30" min="1" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="add-class-modal">Cancel</button>
+      <button class="btn btn-primary" onclick="SMS.Toast.show('Class section created','success');SMS.Modal.close('add-class-modal')">
+        <i data-lucide="plus" style="width:14px;height:14px;"></i> Create Section
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Teacher Modal -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Assign Teacher to Subject</span>
+      <button class="modal-close" data-modal-close="assign-modal"><i data-lucide="x" style="width:14px;height:14px;"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Subject <span style="color:var(--clr-red);">*</span></label>
+        <select class="form-control" required>
+          <option value="">Select subject</option>
+          <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+          <option>English</option><option>Urdu</option><option>Pakistan Studies</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Class Section <span style="color:var(--clr-red);">*</span></label>
+        <select class="form-control" required>
+          <option value="">Select class</option>
+          <option>Grade 9-A</option><option>Grade 9-B</option>
+          <option>Grade 10-A</option><option>Grade 10-B</option>
+          <option>Grade 11-A</option><option>Grade 11-B</option>
+          <option>Grade 12-A</option><option>Grade 12-B</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label">Teacher <span style="color:var(--clr-red);">*</span></label>
+        <select class="form-control" required>
+          <option value="">Select teacher</option>
+          <option>Mr. Ahmed Raza</option>
+          <option>Ms. Sana Malik</option>
+          <option>Mr. Bilal Chaudhry</option>
+          <option>Ms. Hira Fatima</option>
+          <option>Mr. Tariq Qureshi</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close="assign-modal">Cancel</button>
+      <button class="btn btn-primary" onclick="SMS.Toast.show('Assignment saved','success');SMS.Modal.close('assign-modal')">
+        <i data-lucide="link" style="width:14px;height:14px;"></i> Save Assignment
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+lucide.createIcons();
+document.getElementById('course-search')?.addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#courses-table tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}
